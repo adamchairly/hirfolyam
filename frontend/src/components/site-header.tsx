@@ -4,6 +4,7 @@ import { Link, NavLink } from 'react-router-dom'
 
 import { ExchangeRatesWidget } from '@/components/exchange-rates-widget'
 import { SiteSearch } from '@/components/site-search'
+import { TickerTape } from '@/components/ticker-tape'
 import { WeatherWidget } from '@/components/weather-widget'
 import { useCurrentTime } from '@/hooks/use-current-time'
 import { useNameday } from '@/hooks/use-nameday'
@@ -55,6 +56,8 @@ export function SiteHeader() {
           </div>
         </div>
       </div>
+
+      <TickerTape />
 
       <div className="relative mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-4 px-4 py-5 sm:flex sm:h-28 sm:justify-center sm:px-6 sm:py-0">
         <Link

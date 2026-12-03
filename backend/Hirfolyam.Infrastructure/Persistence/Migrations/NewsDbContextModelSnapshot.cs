@@ -311,6 +311,140 @@ namespace Hirfolyam.Infrastructure.Persistence.Migrations
                     b.ToTable("NewsSources");
                 });
 
+            modelBuilder.Entity("Hirfolyam.Domain.Entities.Ticker", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Currency")
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<decimal?>("PreviousClose")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<DateTimeOffset?>("RefreshedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Symbol")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Symbol")
+                        .IsUnique();
+
+                    b.ToTable("Tickers");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "S&P 500",
+                            SortOrder = 1,
+                            Symbol = "^GSPC"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Nasdaq",
+                            SortOrder = 2,
+                            Symbol = "^IXIC"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Dow Jones",
+                            SortOrder = 3,
+                            Symbol = "^DJI"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Russell 2000",
+                            SortOrder = 4,
+                            Symbol = "^RUT"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Name = "MSCI World",
+                            SortOrder = 5,
+                            Symbol = "^990100-USD-STRD"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Currency = "HUF",
+                            Name = "OTP",
+                            SortOrder = 6,
+                            Symbol = "OTP.BD"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Currency = "HUF",
+                            Name = "MOL",
+                            SortOrder = 7,
+                            Symbol = "MOL.BD"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Currency = "HUF",
+                            Name = "Richter",
+                            SortOrder = 8,
+                            Symbol = "RICHT.BD"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Currency = "HUF",
+                            Name = "Magyar Telekom",
+                            SortOrder = 9,
+                            Symbol = "MTEL.BD"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Currency = "HUF",
+                            Name = "4iG",
+                            SortOrder = 10,
+                            Symbol = "4IG.BD"
+                        });
+                });
+
+            modelBuilder.Entity("Hirfolyam.Domain.Entities.TickerPrice", b =>
+                {
+                    b.Property<int>("TickerId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("Time")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.HasKey("TickerId", "Time");
+
+                    b.ToTable("TickerPrices");
+                });
+
             modelBuilder.Entity("Hirfolyam.Domain.Entities.Article", b =>
                 {
                     b.HasOne("Hirfolyam.Domain.Entities.Category", "Category")
@@ -349,6 +483,15 @@ namespace Hirfolyam.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("Hirfolyam.Domain.Entities.TickerPrice", b =>
+                {
+                    b.HasOne("Hirfolyam.Domain.Entities.Ticker", null)
+                        .WithMany()
+                        .HasForeignKey("TickerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Hirfolyam.Domain.Entities.HotTopicSnapshot", b =>

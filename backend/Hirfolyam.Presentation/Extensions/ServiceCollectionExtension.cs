@@ -62,6 +62,11 @@ public static class ServiceCollectionExtension
             {
                 scheduler.AddScheduledJob<GenerateDailyTopicsJob>("daily-topics", jobs.DailyTopics, DailyTopicsStartupDelay);
             }
+
+            if (jobs.Tickers.Enabled)
+            {
+                scheduler.AddScheduledJob<RefreshTickersJob>("tickers", jobs.Tickers, TimeSpan.Zero);
+            }
         });
 
         services.AddQuartzHostedService(options => options.WaitForJobsToComplete = true);

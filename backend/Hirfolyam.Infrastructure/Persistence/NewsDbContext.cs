@@ -14,6 +14,10 @@ public sealed class NewsDbContext(DbContextOptions<NewsDbContext> options) : DbC
 
     public DbSet<HotTopicSnapshot> HotTopicSnapshots => Set<HotTopicSnapshot>();
 
+    public DbSet<Ticker> Tickers => Set<Ticker>();
+
+    public DbSet<TickerPrice> TickerPrices => Set<TickerPrice>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(NewsDbContext).Assembly);
