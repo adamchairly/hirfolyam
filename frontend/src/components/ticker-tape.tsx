@@ -94,7 +94,6 @@ function TickerGroup({ tickers, isCopy = false }: { tickers: Ticker[], isCopy?: 
       {tickers.map((ticker) => (
         <TickerItem key={ticker.id} ticker={ticker} />
       ))}
-      <li className="px-3.5 whitespace-nowrap text-neutral-500">Késleltetett adatok, Yahoo Finance</li>
     </ul>
   )
 }
@@ -111,32 +110,32 @@ export function TickerTape() {
 
   // The row keeps its height while the prices load, so the page does not jump.
   return (
-    <div className="relative h-9 bg-neutral-950 text-xs leading-4">
-      {tickers && (
-        <>
-          <div
-            data-paused={paused}
-            className="ticker-tape relative flex h-full overflow-hidden motion-reduce:overflow-x-auto motion-reduce:[scrollbar-width:thin]"
-          >
-            <TickerGroup tickers={tickers} />
-            <TickerGroup tickers={tickers} isCopy />
-          </div>
+    <div className="bg-neutral-950 text-xs leading-4">
+      <div className="mx-auto flex h-9 max-w-7xl items-center px-4 sm:px-6">
+        {tickers && (
+          <>
+            <div
+              data-paused={paused}
+              className="ticker-tape relative flex h-full min-w-0 flex-1 overflow-hidden motion-reduce:overflow-x-auto motion-reduce:[scrollbar-width:thin]"
+            >
+              <TickerGroup tickers={tickers} />
+              <TickerGroup tickers={tickers} isCopy />
+            </div>
 
-          <div className="absolute inset-y-0 right-0 flex items-center bg-linear-to-r from-transparent to-neutral-950 to-40% pr-2 pl-8 motion-reduce:hidden">
             <button
               type="button"
               aria-label={label}
               title={label}
-              className="inline-flex size-7 items-center justify-center rounded-sm text-neutral-400 transition-colors hover:text-neutral-100"
+              className="inline-flex size-7 shrink-0 items-center justify-end rounded-sm text-neutral-400 transition-colors hover:text-neutral-100 motion-reduce:hidden"
               onClick={() => {
                 setPaused(!paused)
               }}
             >
               {paused ? <Play aria-hidden="true" className="size-3.5" /> : <Pause aria-hidden="true" className="size-3.5" />}
             </button>
-          </div>
-        </>
-      )}
+          </>
+        )}
+      </div>
     </div>
   )
 }
