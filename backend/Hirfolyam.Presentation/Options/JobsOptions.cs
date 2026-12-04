@@ -9,6 +9,4 @@ public sealed class JobsOptions
     public JobScheduleOptions HotTopics { get; set; } = new();
 
     public JobScheduleOptions DailyTopics { get; set; } = new();
-
-    public JobScheduleOptions Tickers { get; set; } = new();
 }

@@ -84,25 +84,3 @@
     overflow-wrap: anywhere;
   }
 }
-
-/* Two copies of the list move by one full list width, so the loop has no visible jump. */
-.ticker-group {
-  animation: ticker-scroll 50s linear infinite;
-}
-
-.ticker-tape:hover .ticker-group,
-.ticker-tape[data-paused="true"] .ticker-group {
-  animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ticker-group {
-    animation: none;
-  }
-}
-
-@keyframes ticker-scroll {
-  to {
-    transform: translateX(-100%);
-  }
-}

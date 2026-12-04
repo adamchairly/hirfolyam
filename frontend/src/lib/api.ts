@@ -3,7 +3,6 @@ import axios from 'axios'
 import type { ArticlesResponse } from '@/types/article'
 import type { HotTopicDetail, HotTopicPeriod, HotTopicsResponse } from '@/types/hot-topic'
 import type { SourcesResponse } from '@/types/source'
-import type { TickersResponse } from '@/types/ticker'
 import type { VersionResponse } from '@/types/version'
 
 const api = axios.create({
@@ -74,14 +73,6 @@ export async function getHotTopic(id: number, signal: AbortSignal): Promise<HotT
 
 export async function getSources(signal: AbortSignal): Promise<SourcesResponse> {
   const response = await api.get<SourcesResponse>('/sources', {
-    signal,
-  })
-
-  return response.data
-}
-
-export async function getTickers(signal: AbortSignal): Promise<TickersResponse> {
-  const response = await api.get<TickersResponse>('/tickers', {
     signal,
   })
 

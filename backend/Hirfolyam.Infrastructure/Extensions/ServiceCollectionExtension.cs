@@ -3,7 +3,6 @@ using Hirfolyam.Application.Abstractions;
 using Hirfolyam.Application.Features;
 using Hirfolyam.Infrastructure.Analysis;
 using Hirfolyam.Infrastructure.Feeds;
-using Hirfolyam.Infrastructure.Markets;
 using Hirfolyam.Infrastructure.Options;
 using Hirfolyam.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -20,7 +19,6 @@ public static class ServiceCollectionExtension
         services.AddPersistence(configuration);
         services.AddNewsReaders();
         services.AddHotTopicGenerator(configuration);
-        services.AddTickerReader();
 
         return services;
     }
@@ -86,29 +84,6 @@ public static class ServiceCollectionExtension
                 AllowAutoRedirect = false,
                 ConnectTimeout = TimeSpan.FromSeconds(10),
                 PooledConnectionLifetime = TimeSpan.FromMinutes(5)
-            });
-    }
-
-    private static void AddTickerReader(this IServiceCollection services)
-    {
-        services.AddHttpClient<ITickerReader, YahooTickerReader>(client =>
-        {
-            client.Timeout = TimeSpan.FromSeconds(40);
-            client.MaxResponseContentBufferSize = YahooTickerReader.MaximumResponseBytes;
-            // Yahoo rejects requests without a user agent.
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("Hirfolyam/1.0");
-        })
-            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
-            {
-                AllowAutoRedirect = false,
-                AutomaticDecompression = DecompressionMethods.All,
-                ConnectTimeout = TimeSpan.FromSeconds(10),
-                PooledConnectionLifetime = TimeSpan.FromMinutes(5)
-            })
-            .AddStandardResilienceHandler(options =>
-            {
-                options.Retry.MaxRetryAttempts = 2;
-                options.Retry.Delay = TimeSpan.FromSeconds(1);
             });
     }
 }
