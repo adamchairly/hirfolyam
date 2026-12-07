@@ -1,7 +1,10 @@
 import { ArticleList } from '@/components/article-list'
 import { ArticleListSkeleton } from '@/components/article-list-skeleton'
 import { DisabledSourcesMessage } from '@/components/disabled-sources-message'
+import { useRef } from 'react'
+
 import { InfiniteScroll } from '@/components/infinite-scroll'
+import { NewArticlesButton } from '@/components/new-articles-button'
 import { Button } from '@/components/ui/button'
 import { useArticles } from '@/hooks/use-articles'
 
@@ -17,13 +20,34 @@ export function ArticleFeed({ category, label, emptyMessage }: ArticleFeedProps)
     isLoading,
     hasMore,
     hasEnabledSources,
+    newArticleCount,
     error,
     loadMore,
     retry,
+    showNewArticles,
   } = useArticles(category)
+  const feedRef = useRef<HTMLDivElement>(null)
+
+  function handleShowNewArticles() {
+    const feedTop = feedRef.current?.getBoundingClientRect().top ?? 0
+
+    // Only a reader who has scrolled past the top of the list is taken back to it.
+    if (feedTop < 0) {
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+      window.scrollTo({
+        top: window.scrollY + feedTop,
+        behavior: prefersReducedMotion ? 'instant' : 'smooth',
+      })
+    }
+
+    showNewArticles()
+  }
 
   return (
-    <div>
+    <div ref={feedRef}>
+      <NewArticlesButton count={newArticleCount} onClick={handleShowNewArticles} />
+
       {isLoading && articles.length === 0 && <ArticleListSkeleton />}
 
       <ArticleList articles={articles} label={label} isLoading={isLoading} />

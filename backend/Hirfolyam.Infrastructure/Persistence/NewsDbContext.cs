@@ -16,6 +16,8 @@ public sealed class NewsDbContext(DbContextOptions<NewsDbContext> options) : DbC
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.HasPostgresExtension("unaccent");
+        modelBuilder.HasPostgresExtension("pg_trgm");
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(NewsDbContext).Assembly);
     }
 }

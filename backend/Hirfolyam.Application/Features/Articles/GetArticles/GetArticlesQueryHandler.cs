@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using Hirfolyam.Application.Abstractions;
 using Hirfolyam.Application.Extensions;
 using Hirfolyam.Application.Shared;
@@ -51,14 +53,30 @@ internal sealed class GetArticlesQueryHandler(IApplicationDbContext context)
             articles = articles.Where(article => ids.Contains(article.Id));
         }
 
+        if (request.PublishedAfter is { } publishedAfter)
+        {
+            // Npgsql writes only UTC times to timestamptz columns.
+            var after = publishedAfter.ToUniversalTime();
+
+            articles = articles.Where(article => article.PublishedAt > after);
+        }
+
         if (!string.IsNullOrWhiteSpace(request.Search))
         {
             var pattern = ContainsPattern(request.Search);
 
+            // Both sides lose their accents, so "orban" finds "Orbán" too. The trigram index serves this condition.
             articles = articles.Where(article =>
-                EF.Functions.ILike(article.Title, pattern, "\\")
-                || (article.LeadText != null
-                    && EF.Functions.ILike(article.LeadText, pattern, "\\")));
+                EF.Functions.ILike(article.SearchText!, EF.Functions.Unaccent(pattern), "\\"));
+
+            // Typed accents are meant: "orbán" must not find "elsősorban", which is "elsosorban" without them.
+            if (HasAccents(request.Search))
+            {
+                articles = articles.Where(article =>
+                    EF.Functions.ILike(article.Title, pattern, "\\")
+                    || (article.LeadText != null
+                        && EF.Functions.ILike(article.LeadText, pattern, "\\")));
+            }
         }
 
         return await articles
@@ -102,6 +120,12 @@ internal sealed class GetArticlesQueryHandler(IApplicationDbContext context)
             .Select(value => NormalizeKey(value!))
             .Distinct()
             .ToArray();
+    }
+
+    private static bool HasAccents(string value)
+    {
+        return value.Normalize(NormalizationForm.FormD)
+            .Any(character => CharUnicodeInfo.GetUnicodeCategory(character) == UnicodeCategory.NonSpacingMark);
     }
 
     // Matches the search text anywhere; the LIKE wildcards in it are escaped with a backslash.

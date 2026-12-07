@@ -36,6 +36,31 @@ export async function getArticles(
   return response.data
 }
 
+// Counts the articles of a feed published after the given time, with the same filters as the feed.
+export async function countArticlesPublishedAfter(
+  category: string | undefined,
+  publishedAfter: string,
+  signal: AbortSignal,
+  sourceFilter: string,
+  excludedCategories: string[],
+): Promise<number> {
+  const response = await api.get<ArticlesResponse>('/articles', {
+    params: {
+      category,
+      publishedAfter,
+      pageSize: 1,
+      sources: sourceFilter.split(','),
+      excludedCategories,
+    },
+    paramsSerializer: {
+      indexes: null,
+    },
+    signal,
+  })
+
+  return response.data.totalItems
+}
+
 // Saved articles ignore the source selection.
 export async function getArticlesByIds(ids: number[], signal: AbortSignal): Promise<ArticlesResponse> {
   const response = await api.get<ArticlesResponse>('/articles', {

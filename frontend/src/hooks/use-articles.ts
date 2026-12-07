@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 
 import { useSourceSelection } from '@/hooks/use-source-selection'
-import { getArticles } from '@/lib/api'
+import { countArticlesPublishedAfter, getArticles } from '@/lib/api'
 import type { Article } from '@/types/article'
 
 export function useArticles(category: string | undefined, search?: string) {
   const {
     sourceFilter,
     disabledCategorySlugs,
+    lastUpdatedAt,
     isLoading: sourcesLoading,
     error: sourcesError,
     retry: retrySources,
@@ -38,6 +39,51 @@ export function useArticles(category: string | undefined, search?: string) {
     setTotalItems(0)
     setError(null)
   }
+
+  // Only the feeds look for new articles; search results stay as they are.
+  const watchesNewArticles = search === undefined
+  const newestPublishedAt = articles[0]?.publishedAt ?? null
+  const [newArticleCount, setNewArticleCount] = useState(0)
+  // The import the list already contains when its newest article changes; only a later import brings new articles.
+  const [loadedList, setLoadedList] = useState({ newestPublishedAt, lastUpdatedAt })
+
+  if (loadedList.newestPublishedAt !== newestPublishedAt) {
+    setLoadedList({ newestPublishedAt, lastUpdatedAt })
+    setNewArticleCount(0)
+  }
+
+  useEffect(() => {
+    if (
+      !watchesNewArticles
+      || newestPublishedAt === null
+      || sourceFilter === null
+      || lastUpdatedAt === loadedList.lastUpdatedAt
+    ) {
+      return
+    }
+
+    const controller = new AbortController()
+
+    countArticlesPublishedAfter(
+      category,
+      newestPublishedAt,
+      controller.signal,
+      sourceFilter,
+      categoryFilter ? categoryFilter.split(',') : [],
+    )
+      .then((count) => {
+        if (!controller.signal.aborted) {
+          setNewArticleCount(count)
+        }
+      })
+      .catch(() => {
+        // The next import checks again.
+      })
+
+    return () => {
+      controller.abort()
+    }
+  }, [watchesNewArticles, newestPublishedAt, lastUpdatedAt, loadedList.lastUpdatedAt, category, sourceFilter, categoryFilter])
 
   useEffect(() => {
     if (sourceFilter === null) {
@@ -116,14 +162,27 @@ export function useArticles(category: string | undefined, search?: string) {
     setAttempt((previous) => previous + 1)
   }
 
+  // Loads the first page again; the list on the screen stays until the new one arrives.
+  function showNewArticles() {
+    setNewArticleCount(0)
+    // The reloaded list contains the latest import, and a count still on its way is dropped.
+    setLoadedList((previous) => ({ ...previous, lastUpdatedAt }))
+    setIsLoading(true)
+    setError(null)
+    setPage(1)
+    setAttempt((previous) => previous + 1)
+  }
+
   return {
     articles,
     isLoading: sourcesLoading || (sourceFilter !== null && isLoading),
     hasEnabledSources: sourceFilter !== '',
     hasMore,
     totalItems,
+    newArticleCount,
     error: sourcesError ?? error,
     loadMore,
     retry,
+    showNewArticles,
   }
 }

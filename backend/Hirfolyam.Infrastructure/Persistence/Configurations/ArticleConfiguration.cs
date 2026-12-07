@@ -12,6 +12,10 @@ public sealed class ArticleConfiguration : IEntityTypeConfiguration<Article>
         builder.Property(article => article.ExternalIdHash).HasMaxLength(64);
         builder.Property(article => article.UrlHash).HasMaxLength(64);
 
+        // The migration that adds the column creates immutable_unaccent, which a generated column can call.
+        builder.Property(article => article.SearchText)
+            .HasComputedColumnSql("""public.immutable_unaccent("Title" || E'\n' || coalesce("LeadText", ''))""", stored: true);
+
         builder.HasOne(article => article.NewsSource)
             .WithMany()
             .HasForeignKey(article => article.NewsSourceId)
@@ -56,5 +60,10 @@ public sealed class ArticleConfiguration : IEntityTypeConfiguration<Article>
             article.CategoryId,
             article.PublishedAt
         });
+
+        // A trigram index serves the ILIKE '%…%' search, which a B-tree cannot.
+        builder.HasIndex(article => article.SearchText)
+            .HasMethod("gin")
+            .HasOperators("gin_trgm_ops");
     }
 }

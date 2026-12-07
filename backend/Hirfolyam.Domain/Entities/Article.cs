@@ -22,6 +22,9 @@ public sealed class Article
 
     public string? LeadText { get; set; }
 
+    // The title and the lead without their accents; the database generates it for the search.
+    public string? SearchText { get; private set; }
+
     public string? Content { get; set; }
 
     public string? Author { get; set; }

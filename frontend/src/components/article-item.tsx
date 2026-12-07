@@ -79,7 +79,8 @@ export function ArticleItem({ article, now, search = '', layout = 'list', showLe
             href={article.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:underline decoration-neutral-500 underline-offset-4"
+            // The browser knows the opened links, so the read articles fade without any stored state.
+            className="hover:underline decoration-neutral-500 underline-offset-4 visited:text-neutral-400"
           >
             <HighlightedText text={article.title} search={search} />
           </a>

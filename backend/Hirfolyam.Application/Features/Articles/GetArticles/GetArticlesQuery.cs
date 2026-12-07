@@ -18,6 +18,9 @@ public sealed class GetArticlesQuery : IRequest<PagedResult<ArticleListItemRespo
 
     public string? Search { get; init; }
 
+    // Only the articles published later, so a feed can count the new ones above its newest article.
+    public DateTimeOffset? PublishedAfter { get; init; }
+
     public int Page { get; init; } = 1;
 
     public int PageSize { get; init; } = 20;
