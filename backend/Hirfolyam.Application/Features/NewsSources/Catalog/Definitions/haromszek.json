@@ -1,0 +1,11 @@
+{
+  "name": "Háromszék",
+  "category": "world",
+  "baseUrl": "https://www.3szek.ro/",
+  "iconUrl": "https://www.3szek.ro/favicon.ico",
+  "enabled": true,
+  "feeds": ["https://www.3szek.ro/rss-3szek.ro.xml"],
+  "categories": {
+    "default": "world"
+  }
+}

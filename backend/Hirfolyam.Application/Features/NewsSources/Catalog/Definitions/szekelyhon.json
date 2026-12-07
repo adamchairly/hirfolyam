@@ -1,0 +1,19 @@
+{
+  "name": "Székelyhon",
+  "category": "world",
+  "baseUrl": "https://szekelyhon.ro/",
+  "iconUrl": "https://szekelyhon.ro/template/szekelyhon_new/images/fav.ico",
+  "enabled": true,
+  "feeds": ["https://szekelyhon.ro/rss/szekelyhon_hirek.xml"],
+  "categories": {
+    "default": "world",
+    "rules": {
+      "world": {
+        "paths": ["/aktualis", "/vilag"]
+      },
+      "lifestyle": {
+        "paths": ["/liget"]
+      }
+    }
+  }
+}

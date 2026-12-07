@@ -1,0 +1,28 @@
+{
+  "name": "Krónika",
+  "category": "world",
+  "baseUrl": "https://kronika.ro/",
+  "iconUrl": "https://kronika.ro/template/kronika_new/images/favicon_new.ico",
+  "enabled": true,
+  "feeds": ["https://kronika.ro/rss/kronika_hirek.xml"],
+  "categories": {
+    "default": "world",
+    "rules": {
+      "world": {
+        "paths": ["/erdelyi-hirek", "/belfold", "/kulfold"]
+      },
+      "economy": {
+        "paths": ["/gazdasag"]
+      },
+      "culture": {
+        "paths": ["/kultura"]
+      },
+      "sport": {
+        "paths": ["/sport"]
+      },
+      "lifestyle": {
+        "paths": ["/szines"]
+      }
+    }
+  }
+}

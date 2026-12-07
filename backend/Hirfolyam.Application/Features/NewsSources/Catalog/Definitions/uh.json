@@ -1,0 +1,29 @@
+{
+  "name": "uh.ro",
+  "category": "world",
+  "baseUrl": "https://www.uh.ro/",
+  "iconUrl": "https://www.uh.ro/favicon.png",
+  "enabled": true,
+  "feeds": ["https://www.uh.ro/rss/"],
+  "categories": {
+    "default": "world",
+    "ignore": ["Vélemény", "Fizetett hirdetés"],
+    "rules": {
+      "world": {
+        "feed": ["Itthon", "Világ"]
+      },
+      "culture": {
+        "feed": ["Programajánló"]
+      },
+      "science-tech": {
+        "feed": ["Tech"]
+      },
+      "sport": {
+        "feed": ["Sport"]
+      },
+      "lifestyle": {
+        "feed": ["Életmód"]
+      }
+    }
+  }
+}

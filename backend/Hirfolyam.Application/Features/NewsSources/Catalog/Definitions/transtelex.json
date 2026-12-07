@@ -1,0 +1,38 @@
+{
+  "name": "Transtelex",
+  "category": "world",
+  "baseUrl": "https://transtelex.ro/",
+  "iconUrl": "https://transtelex.ro/favicon.ico",
+  "enabled": true,
+  "feeds": ["https://transtelex.ro/rss"],
+  "categories": {
+    "default": "world",
+    "ignore": ["Vélemény", "PR-cikk"],
+    "rules": {
+      "world": {
+        "feed": ["Közélet", "Külföld", "Transtelex"],
+        "paths": ["/kozelet", "/kulfold", "/transtelex"]
+      },
+      "economy": {
+        "feed": ["Gazdaság", "Pénzcsinálók"],
+        "paths": ["/gazdasag", "/penzcsinalok"]
+      },
+      "culture": {
+        "feed": ["Kultúra"],
+        "paths": ["/kultura"]
+      },
+      "science-tech": {
+        "feed": ["Techtud", "Észkombájn"],
+        "paths": ["/techtud", "/eszkombajn"]
+      },
+      "sport": {
+        "feed": ["Sport"],
+        "paths": ["/sport"]
+      },
+      "lifestyle": {
+        "feed": ["Életmód"],
+        "paths": ["/eletmod"]
+      }
+    }
+  }
+}
