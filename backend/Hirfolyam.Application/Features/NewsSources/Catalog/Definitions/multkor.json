@@ -1,0 +1,11 @@
+{
+  "name": "Múlt-kor",
+  "category": "science-tech",
+  "baseUrl": "https://mult-kor.hu/",
+  "iconUrl": "https://mult-kor.hu/favicon.ico",
+  "enabled": true,
+  "feeds": ["https://mult-kor.hu/.nogui/rss.php"],
+  "categories": {
+    "default": "science-tech"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Szegeder",
+  "category": "domestic",
+  "baseUrl": "https://szegeder.hu/",
+  "iconUrl": "https://szegeder.hu/wp-content/uploads/2026/08/cropped-szegeder_logo_1x1-02_negyzet-180x180.png",
+  "enabled": true,
+  "feeds": ["https://szegeder.hu/feed/"],
+  "categories": {
+    "default": "domestic"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Növekedés.hu",
+  "category": "economy",
+  "baseUrl": "https://novekedes.hu/",
+  "iconUrl": "https://novekedes.hu/favicon.ico",
+  "enabled": true,
+  "feeds": ["https://novekedes.hu/feed"],
+  "categories": {
+    "default": "economy"
+  }
+}

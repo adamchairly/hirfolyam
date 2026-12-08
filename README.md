@@ -1,6 +1,6 @@
 # hírfolyam
 
-hírfolyam is a Hungarian news aggregator that currently collects the RSS feeds of 70 news sources in one place, organized into categories, with AI-based summaries.
+hírfolyam is a Hungarian news aggregator that currently collects the RSS feeds of 97 news sources in one place, organized into categories, with AI-based summaries.
 
 ![hírfolyam desktop and mobile view](docs/hirfolyam-preview.png)
 

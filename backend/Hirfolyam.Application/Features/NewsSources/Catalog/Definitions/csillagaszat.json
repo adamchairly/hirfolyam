@@ -1,0 +1,11 @@
+{
+  "name": "Csillagászat.hu",
+  "category": "science-tech",
+  "baseUrl": "https://www.csillagaszat.hu/",
+  "iconUrl": "https://www.csillagaszat.hu/favicon.ico",
+  "enabled": true,
+  "feeds": ["https://www.csillagaszat.hu/feed/"],
+  "categories": {
+    "default": "science-tech"
+  }
+}

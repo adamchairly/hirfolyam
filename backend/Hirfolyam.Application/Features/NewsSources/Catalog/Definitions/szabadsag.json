@@ -1,0 +1,11 @@
+{
+  "name": "Szabadság",
+  "category": "world",
+  "baseUrl": "https://szabadsag.ro/",
+  "iconUrl": "https://cdn.szabadsag.ro/sites/default/files/favicon-green.png",
+  "enabled": true,
+  "feeds": ["https://szabadsag.ro/rss.xml"],
+  "categories": {
+    "default": "world"
+  }
+}

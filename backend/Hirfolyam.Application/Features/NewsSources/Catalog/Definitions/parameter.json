@@ -1,0 +1,16 @@
+{
+  "name": "Paraméter",
+  "category": "world",
+  "baseUrl": "https://parameter.sk/",
+  "iconUrl": "https://parameter.sk/icons/ios-icon-180x180.png",
+  "enabled": true,
+  "feeds": ["https://parameter.sk/feed/"],
+  "categories": {
+    "default": "world",
+    "rules": {
+      "world": {
+        "feed": ["Régió", "Belföld", "Külföld"]
+      }
+    }
+  }
+}

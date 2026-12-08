@@ -1,0 +1,30 @@
+{
+  "name": "Délmagyar",
+  "category": "domestic",
+  "baseUrl": "https://www.delmagyar.hu/",
+  "iconUrl": "https://www.delmagyar.hu/favicon.ico",
+  "enabled": true,
+  "feeds": ["https://www.delmagyar.hu/publicapi/hu/rss/delmagyar/articles"],
+  "categories": {
+    "rules": {
+      "domestic": {
+        "paths": ["/helyi-kozelet", "/kozelet", "/helyi-kek-hirek", "/hazai-kek-hirek", "/helyi-idojaras"]
+      },
+      "sport": {
+        "paths": ["/helyi-sport", "/hazai-sport", "/nemzetkozi-sport"]
+      },
+      "culture": {
+        "paths": ["/helyi-kultura", "/hazai-kultura"]
+      },
+      "economy": {
+        "paths": ["/helyi-gazdasag", "/gazdasag"]
+      },
+      "tabloid": {
+        "paths": ["/helyi-bulvar-celeb", "/hazai-bulvar-celeb", "/nemzetkozi-bulvar-celeb"]
+      },
+      "lifestyle": {
+        "paths": ["/helyi-eletstilus", "/eletmod"]
+      }
+    }
+  }
+}

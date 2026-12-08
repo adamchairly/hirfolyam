@@ -1,0 +1,21 @@
+{
+  "name": "WMN",
+  "category": "lifestyle",
+  "baseUrl": "https://wmn.hu/",
+  "iconUrl": "https://wmn.hu/static/img/default/favicon.ico",
+  "enabled": true,
+  "feeds": ["https://wmn.hu/feed"],
+  "categories": {
+    "default": "lifestyle",
+    "rules": {
+      "domestic": {
+        "feed": ["WMN Szűrő", "WMN Ügy"],
+        "paths": ["/wmn-szuro", "/ugy"]
+      },
+      "culture": {
+        "feed": ["Kult"],
+        "paths": ["/kult"]
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Debreciner",
+  "category": "domestic",
+  "baseUrl": "https://debreciner.hu/",
+  "iconUrl": "https://debreciner.hu/app/uploads/2024/08/cropped-icon-180x180.png",
+  "enabled": true,
+  "feeds": ["https://debreciner.hu/feed"],
+  "categories": {
+    "default": "domestic"
+  }
+}

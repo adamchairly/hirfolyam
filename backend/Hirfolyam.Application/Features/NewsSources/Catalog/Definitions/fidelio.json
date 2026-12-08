@@ -1,0 +1,11 @@
+{
+  "name": "Fidelio",
+  "category": "culture",
+  "baseUrl": "https://fidelio.hu/",
+  "iconUrl": "https://fidelio.hu/img/icons/apple-icon-180x180.png",
+  "enabled": true,
+  "feeds": ["https://fidelio.hu/rss/cikkek"],
+  "categories": {
+    "default": "culture"
+  }
+}

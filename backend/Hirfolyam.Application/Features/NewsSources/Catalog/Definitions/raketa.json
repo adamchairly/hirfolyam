@@ -1,0 +1,11 @@
+{
+  "name": "Rakéta",
+  "category": "science-tech",
+  "baseUrl": "https://raketa.hu/",
+  "iconUrl": "https://raketa.hu/favicon.ico",
+  "enabled": true,
+  "feeds": ["https://raketa.hu/feed"],
+  "categories": {
+    "default": "science-tech"
+  }
+}

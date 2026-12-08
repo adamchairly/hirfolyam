@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Net;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using System.Xml;
 using Hirfolyam.Application.Features;
@@ -10,9 +11,18 @@ using Sagara.FeedReader;
 
 namespace Hirfolyam.Infrastructure.Feeds;
 
-public sealed class RssFeedReader(HttpClient client, ILogger<RssFeedReader> logger) : IRssFeedReader
+public sealed partial class RssFeedReader(
+    HttpClient client,
+    TimeProvider timeProvider,
+    ILogger<RssFeedReader> logger) : IRssFeedReader
 {
     public const int MaximumResponseBytes = 5 * 1024 * 1024;
+
+    private static readonly string[] HungarianMonths =
+    [
+        "január", "február", "március", "április", "május", "június",
+        "július", "augusztus", "szeptember", "október", "november", "december"
+    ];
 
     public async Task<IReadOnlyCollection<RssArticle>> ReadAsync(string feedUrl, CancellationToken cancellationToken)
     {
@@ -202,7 +212,7 @@ public sealed class RssFeedReader(HttpClient client, ILogger<RssFeedReader> logg
         return url.AbsoluteUri;
     }
 
-    private static void NormalizeDates(XDocument document)
+    private void NormalizeDates(XDocument document)
     {
         // The parser can throw for invalid dates.
         var dates = document.Descendants().Where(element =>
@@ -211,13 +221,52 @@ public sealed class RssFeedReader(HttpClient client, ILogger<RssFeedReader> logg
 
         foreach (var element in dates)
         {
-            var valid = DateTimeOffset.TryParse(
-                element.Value,
-                CultureInfo.InvariantCulture,
-                DateTimeStyles.AllowWhiteSpaces | DateTimeStyles.AssumeUniversal,
-                out var date);
+            DateTimeOffset date;
+            var valid = true;
+
+            // Checked first, because the general parser reads "2026. december 8." as midnight.
+            if (TryParseHungarianDay(element.Value, out var day))
+            {
+                date = EstimateTime(day);
+            }
+            else
+            {
+                valid = DateTimeOffset.TryParse(
+                    element.Value,
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.AllowWhiteSpaces | DateTimeStyles.AssumeUniversal,
+                    out date);
+            }
 
             element.Value = valid ? date.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture) : string.Empty;
         }
     }
+
+    // Some feeds give only the day, for example "2026. december 8.".
+    private static bool TryParseHungarianDay(string value, out DateOnly day)
+    {
+        day = default;
+        var match = HungarianDayPattern().Match(value);
+        var month = match.Success ? Array.IndexOf(HungarianMonths, match.Groups[2].Value.ToLowerInvariant()) + 1 : 0;
+
+        return month > 0 && DateOnly.TryParseExact(
+            $"{match.Groups[1].Value}-{month}-{match.Groups[3].Value}",
+            "yyyy-M-d",
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.None,
+            out day);
+    }
+
+    // The article appeared on that day, at the latest when the import first sees it.
+    private DateTimeOffset EstimateTime(DateOnly day)
+    {
+        var start = new DateTimeOffset(day.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+        var end = start.AddDays(1).AddTicks(-1);
+        var now = timeProvider.GetUtcNow();
+
+        return now < start ? start : now > end ? end : now;
+    }
+
+    [GeneratedRegex(@"^\s*(\d{4})\.\s*(\p{L}+)\s+(\d{1,2})\.?\s*$")]
+    private static partial Regex HungarianDayPattern();
 }

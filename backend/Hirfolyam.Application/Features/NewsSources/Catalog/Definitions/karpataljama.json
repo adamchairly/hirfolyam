@@ -1,0 +1,23 @@
+{
+  "name": "Karpatalja.ma",
+  "category": "world",
+  "baseUrl": "https://karpatalja.ma/",
+  "iconUrl": "https://karpatalja.ma/wp-content/uploads/2020/09/old-favicon.ico",
+  "enabled": true,
+  "feeds": ["https://karpatalja.ma/feed/"],
+  "categories": {
+    "default": "world",
+    "rules": {
+      "culture": {
+        "paths": ["/kultura"]
+      },
+      "sport": {
+        "paths": ["/sport"]
+      },
+      "lifestyle": {
+        "feed": ["Egészség"],
+        "paths": ["/egeszseg"]
+      }
+    }
+  }
+}

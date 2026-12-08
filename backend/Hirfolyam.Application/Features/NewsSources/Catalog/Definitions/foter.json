@@ -1,0 +1,11 @@
+{
+  "name": "Főtér",
+  "category": "world",
+  "baseUrl": "https://foter.ro/",
+  "iconUrl": "https://cdn.szekelyhon.ro/admin/client-template/foter/images/fav.webp",
+  "enabled": true,
+  "feeds": ["https://foter.ro/rss/foter.xml"],
+  "categories": {
+    "default": "world"
+  }
+}

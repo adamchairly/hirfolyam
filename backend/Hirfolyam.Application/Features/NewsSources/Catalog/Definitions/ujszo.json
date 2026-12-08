@@ -1,0 +1,25 @@
+{
+  "name": "Új Szó",
+  "category": "world",
+  "baseUrl": "https://ujszo.com/",
+  "iconUrl": "https://ujszo.com/themes/custom/ujszo_theme/images/favicon/ujszo/apple-touch-icon.png?v=2022",
+  "enabled": true,
+  "feeds": ["https://ujszo.com/rss.xml"],
+  "categories": {
+    "default": "world",
+    "rules": {
+      "culture": {
+        "paths": ["/kultura"]
+      },
+      "sport": {
+        "paths": ["/sport"]
+      },
+      "tabloid": {
+        "paths": ["/bulvar"]
+      },
+      "lifestyle": {
+        "paths": ["/egeszseg", "/utazz"]
+      }
+    }
+  }
+}

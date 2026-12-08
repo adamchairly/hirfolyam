@@ -1,0 +1,11 @@
+{
+  "name": "Revizor",
+  "category": "culture",
+  "baseUrl": "https://revizoronline.com/",
+  "iconUrl": "https://revizoronline.com/wp-content/uploads/cropped-kritika-revizor-online-fav-icon-180x180.png.webp",
+  "enabled": true,
+  "feeds": ["https://revizoronline.com/feed/"],
+  "categories": {
+    "default": "culture"
+  }
+}

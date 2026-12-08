@@ -1,0 +1,25 @@
+{
+  "name": "Pannon RTV",
+  "category": "world",
+  "baseUrl": "https://pannonrtv.com/",
+  "iconUrl": "https://pannonrtv.com/themes/custom/pannonrtv/apple-touch-icon.png",
+  "enabled": true,
+  "feeds": ["https://pannonrtv.com/feed"],
+  "categories": {
+    "default": "world",
+    "rules": {
+      "economy": {
+        "paths": ["/rovatok/gazdasag"]
+      },
+      "culture": {
+        "paths": ["/rovatok/kultura"]
+      },
+      "sport": {
+        "paths": ["/rovatok/sport"]
+      },
+      "lifestyle": {
+        "paths": ["/rovatok/szines"]
+      }
+    }
+  }
+}

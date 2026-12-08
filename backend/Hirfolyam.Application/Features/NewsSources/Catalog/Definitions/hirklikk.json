@@ -1,0 +1,11 @@
+{
+  "name": "Hírklikk",
+  "category": "domestic",
+  "baseUrl": "https://hirklikk.hu/",
+  "iconUrl": "https://hirklikk.hu/img/favicon/apple-touch-icon.png",
+  "enabled": true,
+  "feeds": ["https://hirklikk.hu/rss"],
+  "categories": {
+    "default": "domestic"
+  }
+}

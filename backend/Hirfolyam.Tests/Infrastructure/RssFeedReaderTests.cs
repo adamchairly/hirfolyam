@@ -2,6 +2,7 @@ using System.Net;
 using System.Text;
 using Hirfolyam.Application.Features;
 using Hirfolyam.Infrastructure.Feeds;
+using Hirfolyam.Tests.Support;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Hirfolyam.Tests.Infrastructure;
@@ -9,6 +10,7 @@ namespace Hirfolyam.Tests.Infrastructure;
 public sealed class RssFeedReaderTests
 {
     private const string FeedUrl = "https://example.com/feed";
+    private static readonly DateTimeOffset Now = DateTimeOffset.Parse("2026-12-08T10:00:00Z");
 
     [Test]
     public async Task ItemsWithoutTitleLinkOrPublicationDateAreLeftOut()
@@ -80,12 +82,54 @@ public sealed class RssFeedReaderTests
     }
 
     [Test]
+    public async Task DayOnlyHungarianDatesAreEstimatedFromTheImportTime()
+    {
+        var articles = await ReadAsync("""
+            <rss version="2.0">
+              <channel>
+                <title>Example</title>
+                <link>https://example.com/</link>
+                <item>
+                  <title>Today</title>
+                  <link>https://example.com/today</link>
+                  <pubDate>2026. december 8.</pubDate>
+                </item>
+                <item>
+                  <title>Yesterday</title>
+                  <link>https://example.com/yesterday</link>
+                  <pubDate>2026. December 7.</pubDate>
+                </item>
+                <item>
+                  <title>Tomorrow</title>
+                  <link>https://example.com/tomorrow</link>
+                  <pubDate>2026. december 9.</pubDate>
+                </item>
+                <item>
+                  <title>Invalid</title>
+                  <link>https://example.com/invalid</link>
+                  <pubDate>2026. február 30.</pubDate>
+                </item>
+              </channel>
+            </rss>
+            """);
+
+        Assert.That(
+            articles.Select(article => (article.Title, article.PublishedAt)),
+            Is.EqualTo(new[]
+            {
+                ("Today", Now),
+                ("Yesterday", DateTimeOffset.Parse("2026-12-08T00:00:00Z").AddTicks(-1)),
+                ("Tomorrow", DateTimeOffset.Parse("2026-12-09T00:00:00Z"))
+            }));
+    }
+
+    [Test]
     public async Task PageImageIsTakenFromOpenGraphMetadata()
     {
         using var client = new HttpClient(new StubHandler("""
             <html><head><meta property="og:image" content="/images/cover.jpg?a=1&amp;b=2"></head></html>
             """));
-        var reader = new RssFeedReader(client, NullLogger<RssFeedReader>.Instance);
+        var reader = new RssFeedReader(client, new FixedTimeProvider(Now), NullLogger<RssFeedReader>.Instance);
 
         var image = await reader.FindPageImageAsync("https://example.com/article", CancellationToken.None);
 
@@ -95,7 +139,7 @@ public sealed class RssFeedReaderTests
     private static async Task<IReadOnlyCollection<RssArticle>> ReadAsync(string feed)
     {
         using var client = new HttpClient(new StubHandler(feed));
-        var reader = new RssFeedReader(client, NullLogger<RssFeedReader>.Instance);
+        var reader = new RssFeedReader(client, new FixedTimeProvider(Now), NullLogger<RssFeedReader>.Instance);
 
         return await reader.ReadAsync(FeedUrl, CancellationToken.None);
     }

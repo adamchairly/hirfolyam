@@ -1,0 +1,11 @@
+{
+  "name": "Litera",
+  "category": "culture",
+  "baseUrl": "https://litera.hu/",
+  "iconUrl": "https://litera.hu/favicon.ico",
+  "enabled": true,
+  "feeds": ["https://litera.hu/rss/articles"],
+  "categories": {
+    "default": "culture"
+  }
+}

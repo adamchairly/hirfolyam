@@ -1,0 +1,11 @@
+{
+  "name": "Prohardver",
+  "category": "science-tech",
+  "baseUrl": "https://prohardver.hu/",
+  "iconUrl": "https://cdn.rios.hu/design/ph/logo-favicon.png",
+  "enabled": true,
+  "feeds": ["https://prohardver.hu/hirfolyam/anyagok/rss.xml"],
+  "categories": {
+    "default": "science-tech"
+  }
+}

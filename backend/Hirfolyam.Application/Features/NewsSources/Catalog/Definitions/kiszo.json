@@ -1,0 +1,17 @@
+{
+  "name": "Kárpáti Igaz Szó",
+  "category": "world",
+  "baseUrl": "https://kiszo.net/",
+  "iconUrl": "https://kiszo.net/wp-content/uploads/2022/11/cropped-android-chrome-512x512-1-180x180.png",
+  "enabled": true,
+  "feeds": ["https://kiszo.net/feed/"],
+  "categories": {
+    "default": "world",
+    "ignore": ["Vélemény"],
+    "rules": {
+      "lifestyle": {
+        "feed": ["Medicina"]
+      }
+    }
+  }
+}

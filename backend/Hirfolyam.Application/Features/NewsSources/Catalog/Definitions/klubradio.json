@@ -1,0 +1,11 @@
+{
+  "name": "Klubrádió",
+  "category": "domestic",
+  "baseUrl": "https://www.klubradio.hu/",
+  "iconUrl": "https://www.klubradio.hu/favicon.png",
+  "enabled": true,
+  "feeds": ["https://www.klubradio.hu/rss"],
+  "categories": {
+    "default": "domestic"
+  }
+}

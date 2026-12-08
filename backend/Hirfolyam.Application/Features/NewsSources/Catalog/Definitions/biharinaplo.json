@@ -1,0 +1,11 @@
+{
+  "name": "Bihari Napló",
+  "category": "world",
+  "baseUrl": "https://biharinaplo.ro/",
+  "iconUrl": "https://cdn.biharinaplo.ro/template/biharinaplo/images/favicon.ico.png",
+  "enabled": true,
+  "feeds": ["https://biharinaplo.ro/rss.xml"],
+  "categories": {
+    "default": "world"
+  }
+}

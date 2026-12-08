@@ -1,0 +1,11 @@
+{
+  "name": "Bitport",
+  "category": "science-tech",
+  "baseUrl": "https://bitport.hu/",
+  "iconUrl": "https://bitport.hu/favicon.ico",
+  "enabled": true,
+  "feeds": ["https://bitport.hu/rss"],
+  "categories": {
+    "default": "science-tech"
+  }
+}

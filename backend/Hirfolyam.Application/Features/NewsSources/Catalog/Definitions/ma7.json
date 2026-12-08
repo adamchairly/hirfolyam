@@ -1,0 +1,22 @@
+{
+  "name": "Ma7",
+  "category": "world",
+  "baseUrl": "https://ma7.sk/",
+  "iconUrl": "https://ma7.sk/themes/custom/ma/favicon.ico",
+  "enabled": true,
+  "feeds": ["https://ma7.sk/rss/ma7_hirek.xml"],
+  "categories": {
+    "default": "world",
+    "rules": {
+      "economy": {
+        "paths": ["/gazdasag", "/piac", "/mezogazdasag", "/vallalkozasok"]
+      },
+      "culture": {
+        "paths": ["/film"]
+      },
+      "lifestyle": {
+        "paths": ["/kavezo", "/iz-lelo"]
+      }
+    }
+  }
+}

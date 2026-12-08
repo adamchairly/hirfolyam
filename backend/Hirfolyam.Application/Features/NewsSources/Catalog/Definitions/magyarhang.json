@@ -1,0 +1,17 @@
+{
+  "name": "Magyar Hang",
+  "category": "politics",
+  "baseUrl": "https://hang.hu/",
+  "iconUrl": "https://hang.hu/favicon.ico",
+  "enabled": true,
+  "feeds": ["https://hang.hu/rss"],
+  "categories": {
+    "default": "domestic",
+    "rules": {
+      "culture": {
+        "feed": ["Kritika"],
+        "paths": ["/kritika"]
+      }
+    }
+  }
+}

@@ -84,6 +84,11 @@ public sealed class CategoryMapperTests
     [TestCase("vezess", "Forma-1", "sport")]
     [TestCase("egeszsegkalauz", "Orvostudományi kutatások", "science-tech")]
     [TestCase("maszol", "Belföld", "world")]
+    [TestCase("merce", "felsőoktatás", "domestic")]
+    [TestCase("parameter", "Belföld", "world")]
+    [TestCase("wmn", "WMN Szűrő", "domestic")]
+    [TestCase("magyarhang", "Kritika", "culture")]
+    [TestCase("kiszo", "Medicina", "lifestyle")]
     public void MapsKnownSourceCategories(string key, string category, string expectedSlug)
     {
         Assert.That(mapper.Map(key, [category]), Is.EqualTo(CategoryId(expectedSlug)));
@@ -107,6 +112,9 @@ public sealed class CategoryMapperTests
     [TestCase("vezess", "/vezetunk/2026/10/hir", "science-tech")]
     [TestCase("noklapja", "/gasztro/2026/10/10/hir", "lifestyle")]
     [TestCase("maszol", "/belfold/hir", "world")]
+    [TestCase("pannonrtv", "/rovatok/gazdasag/hir", "economy")]
+    [TestCase("ma7", "/kavezo/hir", "lifestyle")]
+    [TestCase("delmagyar", "/helyi-kultura/2026/12/hir", "culture")]
     public void UrlSectionTakesPriorityOverUnrelatedTags(string key, string path, string expectedSlug)
     {
         var result = mapper.Map(key, ["politika", "tudomány"], SourceUrl(key, path));
@@ -158,6 +166,8 @@ public sealed class CategoryMapperTests
     [TestCase("vezess", "science-tech")]
     [TestCase("noklapja", "lifestyle")]
     [TestCase("egeszsegkalauz", "lifestyle")]
+    [TestCase("klubradio", "domestic")]
+    [TestCase("szabadsag", "world")]
     public void UsesAnExplicitSourceDefaultWhenTheFeedHasNoCategory(string key, string expectedSlug)
     {
         Assert.That(mapper.Map(key, []), Is.EqualTo(CategoryId(expectedSlug)));

@@ -1,0 +1,30 @@
+{
+  "name": "Haon",
+  "category": "domestic",
+  "baseUrl": "https://www.haon.hu/",
+  "iconUrl": "https://www.haon.hu/favicon.ico",
+  "enabled": true,
+  "feeds": ["https://www.haon.hu/publicapi/hu/rss/haon/articles"],
+  "categories": {
+    "rules": {
+      "domestic": {
+        "paths": ["/helyi-kozelet", "/kozelet", "/helyi-kek-hirek", "/hazai-kek-hirek", "/helyi-idojaras"]
+      },
+      "sport": {
+        "paths": ["/helyi-sport", "/hazai-sport", "/nemzetkozi-sport"]
+      },
+      "culture": {
+        "paths": ["/helyi-kultura", "/hazai-kultura"]
+      },
+      "economy": {
+        "paths": ["/helyi-gazdasag", "/gazdasag"]
+      },
+      "tabloid": {
+        "paths": ["/helyi-bulvar-celeb", "/hazai-bulvar-celeb", "/nemzetkozi-bulvar-celeb"]
+      },
+      "lifestyle": {
+        "paths": ["/helyi-eletstilus", "/eletmod"]
+      }
+    }
+  }
+}
