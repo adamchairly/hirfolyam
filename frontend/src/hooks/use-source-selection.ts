@@ -9,6 +9,7 @@ interface SourceSelection extends ReturnType<typeof useSources> {
   sourceFilter: string | null
   toggleSource: (key: string) => void
   toggleCategory: (slug: string) => void
+  resetSelection: () => void
 }
 
 export const SourcesContext = createContext<SourceSelection | null>(null)

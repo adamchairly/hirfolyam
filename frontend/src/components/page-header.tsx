@@ -7,9 +7,11 @@ interface PageHeaderProps {
   title: string
   lastUpdatedAt: string | null
   action?: ReactNode
+  // A short status line under the title.
+  children?: ReactNode
 }
 
-export function PageHeader({ title, lastUpdatedAt, action }: PageHeaderProps) {
+export function PageHeader({ title, lastUpdatedAt, action, children }: PageHeaderProps) {
   const now = useCurrentTime()
 
   return (
@@ -28,6 +30,8 @@ export function PageHeader({ title, lastUpdatedAt, action }: PageHeaderProps) {
       </div>
 
       <LastUpdated value={lastUpdatedAt} now={now} />
+
+      {children}
     </header>
   )
 }

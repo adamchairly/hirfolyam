@@ -1,4 +1,4 @@
-import { Bookmark } from 'lucide-react'
+import { Bookmark, SlidersHorizontal } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 
@@ -75,14 +75,16 @@ export function SiteHeader() {
         <div className="flex shrink-0 items-center gap-2 sm:absolute sm:right-6">
           <NavLink
             to="/sources"
+            aria-label="Testreszabás"
+            title="Testreszabás"
             className={({ isActive }) => cn(
-              'inline-flex min-h-10 items-center justify-center rounded-md px-3 text-xs font-semibold transition-colors sm:px-4 sm:text-sm',
+              'inline-flex size-10 items-center justify-center rounded-md transition-colors',
               isActive
                 ? 'bg-neutral-100 text-neutral-950'
                 : 'bg-black text-neutral-100 hover:bg-neutral-800',
             )}
           >
-            Források
+            <SlidersHorizontal strokeWidth={1.75} className="size-5" />
           </NavLink>
           <NavLink
             to="/saved"

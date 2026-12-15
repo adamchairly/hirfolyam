@@ -11,7 +11,7 @@ hírfolyam is a Hungarian news aggregator that currently collects the RSS feeds 
 - **Hot topics**: stories covered by multiple sources are briefly summarized by AI, with the sources indicated.
 - **Daily recaps**: besides the last hour hot topics, a recap of today and yesterday is available.
 - **Search**: free-text search across articles and categories. Searching without accents finds the accented words too ("orban" finds "Orbán"), while typed accents are kept ("orbán" does not find "elsősorban").
-- **Sources**: choose which news sources articles are shown.
+- **Customization**: choose which topics and news sources are shown.
 - **Bookmark articles**: bookmark articles to read later.
 - **List and grid views**: switchable layout for articles.
 - **Weather and exchange rates**: current Budapest weather, EUR and USD rates.

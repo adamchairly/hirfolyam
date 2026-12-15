@@ -43,8 +43,16 @@ export function SourcesProvider({ children }: { children: ReactNode }) {
         .sort()
         .join(',')
 
+  // A source switched on brings its hidden category back, so its articles show up again.
   function toggleSource(key: string) {
+    const isEnabling = disabledSources.get().includes(key)
+    const category = sourceList.sources.find((source) => source.key === key)?.category
+
     disabledSources.set(toggleKey(disabledSources.get(), key))
+
+    if (isEnabling && category && disabledCategories.get().includes(category)) {
+      disabledCategories.set(disabledCategories.get().filter((slug) => slug !== category))
+    }
   }
 
   // The sources of a category are switched off and on together with it.
@@ -59,6 +67,11 @@ export function SourcesProvider({ children }: { children: ReactNode }) {
     disabledSources.set(isDisabling ? [...otherKeys, ...categorySourceKeys] : otherKeys)
   }
 
+  function resetSelection() {
+    disabledSources.set([])
+    disabledCategories.set([])
+  }
+
   return (
     <SourcesContext.Provider value={{
       ...sourceList,
@@ -67,6 +80,7 @@ export function SourcesProvider({ children }: { children: ReactNode }) {
       sourceFilter,
       toggleSource,
       toggleCategory,
+      resetSelection,
     }}>
       {children}
     </SourcesContext.Provider>

@@ -1,15 +1,14 @@
-import { useEffect } from 'react'
+import { RotateCcw } from 'lucide-react'
+import { useEffect, useState } from 'react'
 
-import { SourceCard } from '@/components/source-card'
+import { CategorySettings } from '@/components/category-settings'
+import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSourceSelection } from '@/hooks/use-source-selection'
 import { categories } from '@/lib/categories'
-import { cn } from '@/lib/utils'
 
 const nameCollator = new Intl.Collator('hu-HU')
-
-const gridClassName = 'grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5'
 
 export function SourcesPage() {
   const {
@@ -21,9 +20,11 @@ export function SourcesPage() {
     disabledCategorySlugs,
     toggleSource,
     toggleCategory,
+    resetSelection,
   } = useSourceSelection()
+  const [openSlugs, setOpenSlugs] = useState<string[]>([])
 
-  // The sections follow the order of the navigation.
+  // The rows follow the order of the navigation.
   const sections = categories
     .map((category) => ({
       category,
@@ -34,48 +35,70 @@ export function SourcesPage() {
     }))
     .filter((section) => section.sources.length > 0)
 
+  const isReady = !isLoading && !error && sources.length > 0
+  const enabledCategoryCount = categories.filter((category) => !disabledCategorySlugs.includes(category.slug)).length
+  const enabledSourceCount = sources.filter((source) => !disabledSourceKeys.includes(source.key)).length
+  const isCustomized = enabledCategoryCount < categories.length || enabledSourceCount < sources.length
+
   useEffect(() => {
-    document.title = 'Források | hírfolyam'
+    document.title = 'Testreszabás | hírfolyam'
   }, [])
 
-  return (
-    <div className="space-y-6 pt-6 sm:pt-8">
-      <ul aria-label="Kategóriák" className="flex flex-wrap justify-center gap-2">
-        {categories.map((category) => {
-          const isEnabled = !disabledCategorySlugs.includes(category.slug)
+  function toggleOpen(slug: string) {
+    setOpenSlugs((previous) => previous.includes(slug)
+      ? previous.filter((openSlug) => openSlug !== slug)
+      : [...previous, slug])
+  }
 
-          return (
-            <li key={category.slug}>
-              <button
-                type="button"
-                aria-pressed={isEnabled}
-                title={isEnabled ? 'Kategória elrejtése' : 'Kategória megjelenítése'}
-                onClick={() => {
-                  toggleCategory(category.slug)
-                }}
-                className="inline-flex min-h-9 items-center rounded-md bg-neutral-900/35 px-4 text-sm font-semibold text-neutral-500 outline-none transition-colors hover:text-neutral-200 focus-visible:ring-2 focus-visible:ring-ring/50 aria-pressed:bg-neutral-900 aria-pressed:text-neutral-50"
-              >
-                {category.name}
-              </button>
-            </li>
-          )
-        })}
-      </ul>
+  return (
+    <>
+      <PageHeader
+        title="Testreszabás"
+        lastUpdatedAt={null}
+        action={isReady && isCustomized && (
+          <div className="inline-flex items-center rounded-md bg-neutral-900/35 p-0.5">
+            <button
+              type="button"
+              aria-label="Visszaállítás"
+              onClick={resetSelection}
+              className="inline-flex size-7 items-center justify-center rounded-[4px] text-neutral-500 outline-none transition-colors hover:text-neutral-200 focus-visible:ring-2 focus-visible:ring-ring/50"
+            >
+              <RotateCcw strokeWidth={1.75} className="size-4" />
+            </button>
+          </div>
+        )}
+      >
+        {isReady && (
+          <p className="flex items-center justify-center gap-3 text-xs text-neutral-400">
+            <span>
+              <span className="font-semibold tabular-nums text-neutral-100">
+                {enabledCategoryCount}/{categories.length}
+              </span>
+              {' '}téma
+            </span>
+
+            <span>
+              <span className="font-semibold tabular-nums text-neutral-100">
+                {enabledSourceCount}/{sources.length}
+              </span>
+              {' '}forrás
+            </span>
+          </p>
+        )}
+      </PageHeader>
 
       {isLoading && (
         <div aria-busy="true">
           <p role="status" className="sr-only">Források betöltése…</p>
-          <div aria-hidden="true" className={gridClassName}>
-            {Array.from({ length: 8 }, (_, index) => (
-              <div key={index} className="flex min-h-14 w-full items-center gap-3 rounded-md bg-neutral-900 px-3 py-2">
-                <Skeleton className="size-8 shrink-0" />
-                <div className="space-y-1.5">
-                  <Skeleton className="h-3 w-20" />
-                  <Skeleton className="h-3 w-12" />
-                </div>
-              </div>
+          <ul aria-hidden="true" className="divide-y divide-neutral-800 rounded-md bg-neutral-900">
+            {categories.map((category) => (
+              <li key={category.slug} className="flex items-center gap-3 px-4 py-4">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="ml-auto h-5 w-14 rounded-full" />
+                <Skeleton className="h-5 w-9 rounded-full" />
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       )}
 
@@ -92,33 +115,27 @@ export function SourcesPage() {
         </p>
       )}
 
-      {!isLoading && !error && sections.map(({ category, isEnabled, sources: sectionSources }) => (
-        <section key={category.slug} aria-labelledby={`sources-${category.slug}`}>
-          <h2
-            id={`sources-${category.slug}`}
-            className={cn(
-              'mb-3 text-sm font-semibold transition-colors',
-              isEnabled ? 'text-neutral-300' : 'text-neutral-600',
-            )}
-          >
-            {category.name}
-          </h2>
-
-          <ul className={gridClassName}>
-            {sectionSources.map((source) => (
-              <li key={source.key}>
-                <SourceCard
-                  source={source}
-                  isEnabled={!disabledSourceKeys.includes(source.key)}
-                  onToggle={() => {
-                    toggleSource(source.key)
-                  }}
-                />
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </div>
+      {isReady && (
+        <ul className="divide-y divide-neutral-800 overflow-hidden rounded-md bg-neutral-900">
+          {sections.map(({ category, isEnabled, sources: sectionSources }) => (
+            <CategorySettings
+              key={category.slug}
+              category={category}
+              sources={sectionSources}
+              isEnabled={isEnabled}
+              isOpen={openSlugs.includes(category.slug)}
+              disabledSourceKeys={disabledSourceKeys}
+              onOpenChange={() => {
+                toggleOpen(category.slug)
+              }}
+              onToggleCategory={() => {
+                toggleCategory(category.slug)
+              }}
+              onToggleSource={toggleSource}
+            />
+          ))}
+        </ul>
+      )}
+    </>
   )
 }
