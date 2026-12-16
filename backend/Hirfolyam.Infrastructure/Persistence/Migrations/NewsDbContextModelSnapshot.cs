@@ -196,6 +196,27 @@ namespace Hirfolyam.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Hirfolyam.Domain.Entities.ExchangeRate", b =>
+                {
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("Huf")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("numeric(18,6)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("Usd")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("numeric(18,6)");
+
+                    b.HasKey("Date");
+
+                    b.ToTable("ExchangeRates");
+                });
+
             modelBuilder.Entity("Hirfolyam.Domain.Entities.HotTopic", b =>
                 {
                     b.Property<long>("Id")

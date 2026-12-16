@@ -12,6 +12,8 @@ public interface IApplicationDbContext
 
     DbSet<HotTopicSnapshot> HotTopicSnapshots { get; }
 
+    DbSet<ExchangeRate> ExchangeRates { get; }
+
     EntityEntry<TEntity> Entry<TEntity>(TEntity entity) where TEntity : class;
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

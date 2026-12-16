@@ -1,4 +1,5 @@
 import { ChevronDown, ChevronUp } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
 import { useExchangeRates } from '@/hooks/use-exchange-rates'
 import { cn } from '@/lib/utils'
@@ -66,11 +67,9 @@ export function ExchangeRatesWidget() {
     : status
 
   return (
-    <a
-      href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html"
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`${description} ${rates ? `${comparison} ` : ''}Forrás: ECB, Frankfurter API. A forrás megnyitása új lapon.`}
+    <Link
+      to="/rates"
+      aria-label={`${description} ${rates ? `${comparison} ` : ''}Árfolyamgrafikonok.`}
       aria-busy={isLoading}
       className="flex min-h-6 shrink-0 items-center gap-3 rounded-sm text-xs transition-opacity hover:opacity-80"
     >
@@ -87,6 +86,6 @@ export function ExchangeRatesWidget() {
         Ft
         {usdMovement.icon && <usdMovement.icon strokeWidth={2.5} className="-ml-0.5 size-3.5" />}
       </span>
-    </a>
+    </Link>
   )
 }

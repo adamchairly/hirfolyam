@@ -9,6 +9,7 @@ import { useSourceSelection } from '@/hooks/use-source-selection'
 import { CategoryPage } from '@/pages/category-page'
 import { FreshPage } from '@/pages/fresh-page'
 import { HotTopicPage } from '@/pages/hot-topic-page'
+import { RatesPage } from '@/pages/rates-page'
 import { SavedPage } from '@/pages/saved-page'
 import { SearchPage } from '@/pages/search-page'
 import { SourcesPage } from '@/pages/sources-page'
@@ -31,6 +32,7 @@ export default function App() {
             <Route path="/fresh" element={<FreshPage lastUpdatedAt={lastUpdatedAt} />} />
             <Route path="/sources" element={<SourcesPage />} />
             <Route path="/saved" element={<SavedPage />} />
+            <Route path="/rates" element={<RatesPage />} />
             <Route path="/soruces" element={<Navigate to="/sources" replace />} />
             <Route path="/search" element={<SearchPage />} />
             <Route path="/topics/:id" element={<HotTopicPage />} />

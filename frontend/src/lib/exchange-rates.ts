@@ -1,158 +1,105 @@
+import { getExchangeRateHistory as requestHistory, getExchangeRates as requestExchangeRates } from '@/lib/api'
 import { createCachedRequest } from '@/lib/cached-request'
+import type { DailyExchangeRate, ExchangeRatesResponse } from '@/types/exchange-rate'
 
-interface DailyExchangeRates {
-  eur: number
-  usd: number
-  date: string
-}
-
-export interface ExchangeRates extends DailyExchangeRates {
-  previous: DailyExchangeRates | null
-}
-
-interface RateResponse {
-  base?: string
-  quote?: string
-  rate?: number
-  date?: string
+export interface ExchangeRates extends DailyExchangeRate {
+  previous: DailyExchangeRate | null
 }
 
 interface ExchangeRatesCache {
-  response: RateResponse[]
-  previousResponse: RateResponse[] | null
+  response: ExchangeRatesResponse
   fetchedAt: number
 }
 
-const cacheDuration = 6 * 60 * 60_000
-const incompleteCacheDuration = 5 * 60_000
-const apiUrl = 'https://api.frankfurter.dev/v2/rates?base=EUR&quotes=HUF,USD&providers=ECB'
+// The backend checks for new rates every hour, and the ECB publishes them once a working day.
+const cacheDuration = 15 * 60_000
+const datePattern = /^\d{4}-\d{2}-\d{2}$/
 
-function parseExchangeRates(response: RateResponse[]): DailyExchangeRates {
-  if (!Array.isArray(response)) {
-    throw new Error('Invalid exchange rate data.')
-  }
-
-  const huf = response.find((item) => item?.base === 'EUR' && item.quote === 'HUF')
-  const usd = response.find((item) => item?.base === 'EUR' && item.quote === 'USD')
-
-  if (
-    typeof huf?.rate !== 'number'
-    || !Number.isFinite(huf.rate)
-    || huf.rate <= 0
-    || typeof usd?.rate !== 'number'
-    || !Number.isFinite(usd.rate)
-    || usd.rate <= 0
-    || typeof huf.date !== 'string'
-    || !/^\d{4}-\d{2}-\d{2}$/.test(huf.date)
-    || !Number.isFinite(Date.parse(huf.date))
-    || new Date(huf.date).toISOString().slice(0, 10) !== huf.date
-    || huf.date !== usd.date
-  ) {
-    throw new Error('Invalid exchange rate data.')
-  }
-
-  const usdInHuf = huf.rate / usd.rate
-
-  if (!Number.isFinite(usdInHuf) || usdInHuf <= 0) {
-    throw new Error('Invalid exchange rate data.')
-  }
-
-  return {
-    eur: huf.rate,
-    usd: usdInHuf,
-    date: huf.date,
-  }
+function isPositive(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0
 }
 
-function getPreviousRates(
-  response: RateResponse[] | null,
-  currentDate: string,
-): DailyExchangeRates | null {
-  if (!response) {
-    return null
+function isDailyRate(value: unknown): value is DailyExchangeRate {
+  if (typeof value !== 'object' || value === null) {
+    return false
   }
 
-  try {
-    const previous = parseExchangeRates(response)
+  const { date, eur, usd } = value as Partial<DailyExchangeRate>
 
-    if (previous.date < currentDate) {
-      return previous
-    }
-  } catch {
-    // Keep current rates when previous data is invalid.
-  }
-
-  return null
+  return typeof date === 'string' && datePattern.test(date) && isPositive(eur) && isPositive(usd)
 }
 
-function readCachedExchangeRates(cache: ExchangeRatesCache): ExchangeRates | null {
-  if (typeof cache.fetchedAt !== 'number') {
-    return null
+function parseExchangeRates(response: ExchangeRatesResponse): ExchangeRates {
+  const current = response?.current
+
+  if (!isDailyRate(current)) {
+    throw new Error('Invalid exchange rate data.')
   }
 
-  const age = Date.now() - cache.fetchedAt
-  const rates = parseExchangeRates(cache.response)
-  const previous = getPreviousRates(cache.previousResponse, rates.date)
-  const duration = previous ? cacheDuration : incompleteCacheDuration
-
-  if (!Number.isFinite(age) || age < 0 || age >= duration) {
-    return null
-  }
+  const previous = isDailyRate(response.previous) && response.previous.date < current.date
+    ? response.previous
+    : null
 
   return {
-    ...rates,
+    date: current.date,
+    eur: current.eur,
+    usd: current.usd,
     previous,
   }
 }
 
-async function fetchRateResponse(url: string): Promise<RateResponse[]> {
-  const response = await fetch(url, {
-    signal: AbortSignal.timeout(10_000),
-    credentials: 'omit',
-    referrerPolicy: 'no-referrer',
-  })
+function readCachedExchangeRates(cache: ExchangeRatesCache): ExchangeRates | null {
+  const age = Date.now() - cache.fetchedAt
 
-  if (!response.ok) {
-    throw new Error('Exchange rate request failed.')
+  if (typeof cache.fetchedAt !== 'number' || !Number.isFinite(age) || age < 0 || age >= cacheDuration) {
+    return null
   }
 
-  return await response.json() as RateResponse[]
+  return parseExchangeRates(cache.response)
 }
 
 async function fetchExchangeRates() {
-  const data = await fetchRateResponse(apiUrl)
-  const rates = parseExchangeRates(data)
-  const previousDate = new Date(rates.date)
-
-  previousDate.setUTCDate(previousDate.getUTCDate() - 1)
-
-  let previousResponse: RateResponse[] | null = null
-
-  try {
-    previousResponse = await fetchRateResponse(
-      `${apiUrl}&date=${previousDate.toISOString().slice(0, 10)}`,
-    )
-  } catch {
-    // Keep current rates when the previous request fails.
-  }
-
-  const previous = getPreviousRates(previousResponse, rates.date)
+  const response = await requestExchangeRates()
 
   return {
-    value: {
-      ...rates,
-      previous,
-    },
+    value: parseExchangeRates(response),
     cache: {
-      response: data,
-      previousResponse: previous ? previousResponse : null,
+      response,
       fetchedAt: Date.now(),
     },
   }
 }
 
 export const getExchangeRates = createCachedRequest<[], ExchangeRates, ExchangeRatesCache>({
-  storageKey: 'hirfolyam:exchange-rates:ecb:huf:v2',
+  storageKey: 'hirfolyam:exchange-rates:v3',
   readCache: readCachedExchangeRates,
   fetchValue: fetchExchangeRates,
 })
+
+let historyRequest: { promise: Promise<DailyExchangeRate[]>, fetchedAt: number } | null = null
+
+// Loaded only for the charts, then kept in memory, oldest first.
+export function getExchangeRateHistory(): Promise<DailyExchangeRate[]> {
+  if (historyRequest && Date.now() - historyRequest.fetchedAt < cacheDuration) {
+    return historyRequest.promise
+  }
+
+  const promise = requestHistory().then((response) => {
+    if (!Array.isArray(response?.items)) {
+      throw new Error('Invalid exchange rate data.')
+    }
+
+    return response.items
+      .filter(isDailyRate)
+      .toSorted((first, second) => first.date.localeCompare(second.date))
+  })
+
+  historyRequest = { promise, fetchedAt: Date.now() }
+  promise.catch(() => {
+    if (historyRequest?.promise === promise) {
+      historyRequest = null
+    }
+  })
+
+  return promise
+}

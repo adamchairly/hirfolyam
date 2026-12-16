@@ -1,6 +1,7 @@
 import axios from 'axios'
 
 import type { ArticlesResponse } from '@/types/article'
+import type { ExchangeRateHistoryResponse, ExchangeRatesResponse } from '@/types/exchange-rate'
 import type { HotTopicDetail, HotTopicPeriod, HotTopicsResponse } from '@/types/hot-topic'
 import type { SourcesResponse } from '@/types/source'
 import type { VersionResponse } from '@/types/version'
@@ -106,6 +107,22 @@ export async function getSources(signal: AbortSignal): Promise<SourcesResponse> 
 
 export async function getVersion(signal: AbortSignal): Promise<VersionResponse> {
   const response = await api.get<VersionResponse>('/version', {
+    signal,
+  })
+
+  return response.data
+}
+
+export async function getExchangeRates(signal?: AbortSignal): Promise<ExchangeRatesResponse> {
+  const response = await api.get<ExchangeRatesResponse>('/exchange-rates', {
+    signal,
+  })
+
+  return response.data
+}
+
+export async function getExchangeRateHistory(signal?: AbortSignal): Promise<ExchangeRateHistoryResponse> {
+  const response = await api.get<ExchangeRateHistoryResponse>('/exchange-rates/history', {
     signal,
   })
 
