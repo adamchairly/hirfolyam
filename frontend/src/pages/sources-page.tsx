@@ -2,7 +2,7 @@ import { RotateCcw } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { CategorySettings } from '@/components/category-settings'
-import { PageHeader } from '@/components/page-header'
+import { PageToolbar } from '@/components/page-toolbar'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSourceSelection } from '@/hooks/use-source-selection'
@@ -52,9 +52,8 @@ export function SourcesPage() {
 
   return (
     <>
-      <PageHeader
+      <PageToolbar
         title="Testreszabás"
-        lastUpdatedAt={null}
         action={isReady && isCustomized && (
           <div className="inline-flex items-center rounded-md bg-neutral-900/35 p-0.5">
             <button
@@ -67,9 +66,8 @@ export function SourcesPage() {
             </button>
           </div>
         )}
-      >
-        {isReady && (
-          <p className="flex items-center justify-center gap-3 text-xs text-neutral-400">
+        status={isReady && (
+          <p className="flex items-center gap-3 text-xs text-neutral-400">
             <span>
               <span className="font-semibold tabular-nums text-neutral-100">
                 {enabledCategoryCount}/{categories.length}
@@ -85,10 +83,10 @@ export function SourcesPage() {
             </span>
           </p>
         )}
-      </PageHeader>
+      />
 
       {isLoading && (
-        <div aria-busy="true">
+        <div aria-busy="true" className="mt-4">
           <p role="status" className="sr-only">Források betöltése…</p>
           <ul aria-hidden="true" className="divide-y divide-neutral-800 rounded-md bg-neutral-900">
             {categories.map((category) => (
@@ -116,7 +114,7 @@ export function SourcesPage() {
       )}
 
       {isReady && (
-        <ul className="divide-y divide-neutral-800 overflow-hidden rounded-md bg-neutral-900">
+        <ul className="mt-4 divide-y divide-neutral-800 overflow-hidden rounded-md bg-neutral-900">
           {sections.map(({ category, isEnabled, sources: sectionSources }) => (
             <CategorySettings
               key={category.slug}

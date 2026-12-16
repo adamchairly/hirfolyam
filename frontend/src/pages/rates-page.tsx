@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 
 import type { ExchangeRatePoint } from '@/components/exchange-rate-chart'
-import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useExchangeRateHistory } from '@/hooks/use-exchange-rate-history'
@@ -67,9 +66,12 @@ export function RatesPage() {
 
   return (
     <>
-      <PageHeader title="Árfolyamok" lastUpdatedAt={null} />
+      {/* The charts name the rates, so only screen readers read out the title. */}
+      <h1 className="sr-only">
+        Árfolyamok
+      </h1>
 
-      <div className="flex justify-center">
+      <div className="flex justify-center pt-6">
         <div
           role="group"
           aria-label="Időszak"

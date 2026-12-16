@@ -4,7 +4,7 @@ import { ArticleFeed } from '@/components/article-feed'
 import { ArticleLayoutToggle } from '@/components/article-layout-toggle'
 import { HotTopics } from '@/components/hot-topics'
 import { HotTopicsToggle } from '@/components/hot-topics-toggle'
-import { PageHeader } from '@/components/page-header'
+import { PageToolbar } from '@/components/page-toolbar'
 
 interface FreshPageProps {
   lastUpdatedAt: string | null
@@ -17,14 +17,14 @@ export function FreshPage({ lastUpdatedAt }: FreshPageProps) {
 
   return (
     <>
-      <PageHeader
+      <PageToolbar
         title="Friss"
         lastUpdatedAt={lastUpdatedAt}
         action={(
-          <div className="flex items-center gap-2">
+          <>
             <HotTopicsToggle />
             <ArticleLayoutToggle />
-          </div>
+          </>
         )}
       />
 

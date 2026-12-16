@@ -4,6 +4,7 @@ import { useParams } from 'react-router-dom'
 import { ArticleFeed } from '@/components/article-feed'
 import { ArticleLayoutToggle } from '@/components/article-layout-toggle'
 import { PageHeader } from '@/components/page-header'
+import { PageToolbar } from '@/components/page-toolbar'
 import { categories } from '@/lib/categories'
 
 interface CategoryPageProps {
@@ -28,7 +29,7 @@ export function CategoryPage({ lastUpdatedAt }: CategoryPageProps) {
 
   return (
     <>
-      <PageHeader
+      <PageToolbar
         title={category.name}
         lastUpdatedAt={lastUpdatedAt}
         action={<ArticleLayoutToggle />}

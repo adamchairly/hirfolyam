@@ -4,9 +4,12 @@ import { ArticleLayoutToggle } from '@/components/article-layout-toggle'
 import { ArticleList } from '@/components/article-list'
 import { ArticleListSkeleton } from '@/components/article-list-skeleton'
 import { InfiniteScroll } from '@/components/infinite-scroll'
-import { PageHeader } from '@/components/page-header'
+import { PageToolbar } from '@/components/page-toolbar'
 import { Button } from '@/components/ui/button'
+import { useBookmarks } from '@/hooks/use-bookmarks'
 import { useSavedArticles } from '@/hooks/use-saved-articles'
+
+const countFormatter = new Intl.NumberFormat('hu-HU')
 
 export function SavedPage() {
   const {
@@ -17,6 +20,7 @@ export function SavedPage() {
     loadMore,
     retry,
   } = useSavedArticles()
+  const { bookmarks } = useBookmarks()
 
   useEffect(() => {
     document.title = 'Mentett hírek | hírfolyam'
@@ -24,10 +28,17 @@ export function SavedPage() {
 
   return (
     <>
-      <PageHeader
+      <PageToolbar
         title="Mentett hírek"
-        lastUpdatedAt={null}
         action={<ArticleLayoutToggle />}
+        status={bookmarks.length > 0 && (
+          <p className="text-xs text-neutral-400">
+            <span className="font-semibold tabular-nums text-neutral-100">
+              {countFormatter.format(bookmarks.length)}
+            </span>
+            {' '}mentett hír
+          </p>
+        )}
       />
 
       {isLoading && articles.length === 0 && <ArticleListSkeleton />}
