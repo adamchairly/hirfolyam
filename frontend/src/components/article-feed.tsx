@@ -29,7 +29,9 @@ export function ArticleFeed({ category, label, emptyMessage }: ArticleFeedProps)
   const feedRef = useRef<HTMLDivElement>(null)
 
   function handleShowNewArticles() {
-    const feedTop = feedRef.current?.getBoundingClientRect().top ?? 0
+    // Scrolling up brings the header back, so the list is measured from below it.
+    const headerHeight = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--site-header-height')) || 0
+    const feedTop = (feedRef.current?.getBoundingClientRect().top ?? 0) - headerHeight
 
     // Only a reader who has scrolled past the top of the list is taken back to it.
     if (feedTop < 0) {

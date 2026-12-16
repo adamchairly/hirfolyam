@@ -1,3 +1,5 @@
+import { ChevronDown, ChevronUp } from 'lucide-react'
+
 import { useExchangeRates } from '@/hooks/use-exchange-rates'
 import { cn } from '@/lib/utils'
 
@@ -23,7 +25,7 @@ function getRateMovement(rate: number | undefined, previous: number | undefined)
   if (rate === undefined || previous === undefined) {
     return {
       className: 'text-neutral-100',
-      symbol: null,
+      icon: null,
       description: 'A változás nem érhető el.',
     }
   }
@@ -33,7 +35,7 @@ function getRateMovement(rate: number | undefined, previous: number | undefined)
   if (change === 0) {
     return {
       className: 'text-neutral-100',
-      symbol: '→',
+      icon: null,
       description: 'Változatlan.',
     }
   }
@@ -44,7 +46,7 @@ function getRateMovement(rate: number | undefined, previous: number | undefined)
 
   return {
     className: isRising ? 'text-red-400' : 'text-emerald-400',
-    symbol: isRising ? '↑' : '↓',
+    icon: isRising ? ChevronUp : ChevronDown,
     description: `${isRising ? 'Emelkedés' : 'Csökkenés'}: ${amount} Ft (${percentage}).`,
   }
 }
@@ -70,25 +72,20 @@ export function ExchangeRatesWidget() {
       rel="noopener noreferrer"
       aria-label={`${description} ${rates ? `${comparison} ` : ''}Forrás: ECB, Frankfurter API. A forrás megnyitása új lapon.`}
       aria-busy={isLoading}
-      title={description}
-      className="group flex min-h-6 shrink-0 items-center gap-3 rounded-sm text-xs"
+      className="flex min-h-6 shrink-0 items-center gap-3 rounded-sm text-xs transition-opacity hover:opacity-80"
     >
-      <span className="flex items-baseline gap-1.5 whitespace-nowrap" aria-hidden="true">
-        <span className="text-neutral-400 transition-colors group-hover:text-neutral-200">EUR</span>
-        <span className={cn('inline-flex items-center gap-1 font-semibold tabular-nums', eurMovement.className)}>
-          {eur}
-          {eurMovement.symbol && <span>{eurMovement.symbol}</span>}
-        </span>
-        <span className="text-[10px] text-neutral-400 max-sm:hidden">Ft</span>
+      <span className={cn('flex items-center gap-1.5 whitespace-nowrap', eurMovement.className)} aria-hidden="true">
+        EUR
+        <span className="font-semibold tabular-nums">{eur}</span>
+        Ft
+        {eurMovement.icon && <eurMovement.icon strokeWidth={2.5} className="-ml-0.5 size-3.5" />}
       </span>
 
-      <span className="flex items-baseline gap-1.5 whitespace-nowrap" aria-hidden="true">
-        <span className="text-neutral-400 transition-colors group-hover:text-neutral-200">USD</span>
-        <span className={cn('inline-flex items-center gap-1 font-semibold tabular-nums', usdMovement.className)}>
-          {usd}
-          {usdMovement.symbol && <span>{usdMovement.symbol}</span>}
-        </span>
-        <span className="text-[10px] text-neutral-400 max-sm:hidden">Ft</span>
+      <span className={cn('flex items-center gap-1.5 whitespace-nowrap', usdMovement.className)} aria-hidden="true">
+        USD
+        <span className="font-semibold tabular-nums">{usd}</span>
+        Ft
+        {usdMovement.icon && <usdMovement.icon strokeWidth={2.5} className="-ml-0.5 size-3.5" />}
       </span>
     </a>
   )

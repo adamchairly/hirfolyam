@@ -25,7 +25,6 @@ export function WeatherWidget() {
       rel="noopener noreferrer"
       aria-label={`${description} Adatok: Open Meteo, egész fokra kerekítve. A forrás megnyitása új lapon.`}
       aria-busy={isLoading}
-      title={`${description} Forrás: Open Meteo (CC BY 4.0), egész fokra kerekítve.`}
       className="group flex min-h-6 shrink-0 items-center gap-2 rounded-sm"
     >
       <WeatherIcon kind={condition?.icon ?? 'unknown'} isDay={weather?.isDay} />

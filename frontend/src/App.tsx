@@ -1,8 +1,10 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 
+import { ScrollReset } from '@/components/scroll-reset'
 import { ScrollToTop } from '@/components/scroll-to-top'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
+import { SiteTopBar } from '@/components/site-top-bar'
 import { useSourceSelection } from '@/hooks/use-source-selection'
 import { CategoryPage } from '@/pages/category-page'
 import { FreshPage } from '@/pages/fresh-page'
@@ -16,7 +18,11 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <ScrollReset />
+
       <div className="flex min-h-svh flex-col bg-neutral-800 font-sans text-neutral-50">
+        <SiteTopBar />
+
         <SiteHeader />
 
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-12 sm:px-6">

@@ -32,6 +32,10 @@ export function CategorySettings({
 }: CategorySettingsProps) {
   const panelId = `category-${category.slug}-sources`
   const enabledCount = sources.filter((source) => !disabledSourceKeys.includes(source.key)).length
+  // The sources with the most articles stand for the category, the stable sort keeps ties in name order.
+  const previewSources = sources
+    .toSorted((first, second) => second.articleCount - first.articleCount)
+    .slice(0, previewIconCount)
 
   return (
     <li>
@@ -58,7 +62,7 @@ export function CategorySettings({
             aria-hidden="true"
             className={cn('ml-auto flex items-center transition-opacity', !isEnabled && 'opacity-40 grayscale')}
           >
-            {sources.slice(0, previewIconCount).map((source) => (
+            {previewSources.map((source) => (
               <SourceIcon
                 key={source.key}
                 source={source}

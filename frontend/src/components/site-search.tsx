@@ -74,7 +74,14 @@ export function SiteSearch({ expanded, onExpandedChange }: SiteSearchProps) {
     }
   }, [closeSearch, expanded])
 
+  // The header can float over the middle of the page, so searching starts from the top, with the header in its place.
+  function scrollToTop() {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+
   function updateSearch(value: string) {
+    scrollToTop()
+
     const params = new URLSearchParams()
     const origin = isSearchPage ? searchOrigin ?? searchOriginRef.current : location
 
@@ -144,6 +151,7 @@ export function SiteSearch({ expanded, onExpandedChange }: SiteSearchProps) {
           if (expanded) {
             closeSearch(true)
           } else {
+            scrollToTop()
             onExpandedChange(true)
           }
         }}
