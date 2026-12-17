@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 
 import { SiteSearch } from '@/components/site-search'
-import { useHeaderPinned } from '@/hooks/use-header-pinned'
+import { useHeaderState } from '@/hooks/use-header-state'
 import { useSourceSelection } from '@/hooks/use-source-selection'
 import { categories } from '@/lib/categories'
 import { cn } from '@/lib/utils'
@@ -12,8 +12,8 @@ export function SiteHeader() {
   const [searchExpanded, setSearchExpanded] = useState(false)
   const { disabledCategorySlugs } = useSourceSelection()
   const visibleCategories = categories.filter((category) => !disabledCategorySlugs.includes(category.slug))
-  const isPinned = useHeaderPinned()
   const headerRef = useRef<HTMLElement>(null)
+  const headerState = useHeaderState(headerRef)
 
   // Scrolling up brings the header back, so code that scrolls the page up keeps its target below it.
   useEffect(() => {
@@ -40,7 +40,13 @@ export function SiteHeader() {
     // Only sticky while pinned: otherwise it scrolls with the page, so it leaves no empty space behind.
     <header
       ref={headerRef}
-      className={cn('bg-neutral-900 text-neutral-50', isPinned && 'sticky top-0 z-30')}
+      className={cn(
+        'bg-neutral-900 text-neutral-50',
+        // Reduced motion shortens the animation instead of removing it, because its end is what unpins the header.
+        (headerState === 'pinned' || headerState === 'leaving') && 'sticky top-0 z-30 duration-300 ease-out motion-reduce:duration-0',
+        headerState === 'pinned' && 'animate-in fade-in-0 slide-in-from-top-2',
+        headerState === 'leaving' && 'animate-out fade-out-0 slide-out-to-top-2 fill-mode-forwards',
+      )}
     >
       <div className="relative mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-4 px-4 py-5 sm:flex sm:h-28 sm:justify-center sm:px-6 sm:py-0">
         <Link
