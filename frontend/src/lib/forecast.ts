@@ -65,8 +65,6 @@ interface ForecastCache {
 // The current hour and the 24 after it.
 export const forecastHours = 25
 export const forecastDays = 10
-export const rainAlertHours = 6
-export const rainAlertProbability = 40
 
 // Enough to reach back to midnight.
 const pastHours = 24
@@ -285,16 +283,6 @@ export const getForecast = createCachedRequest<[WeatherPlace], Forecast, Forecas
     }
   },
 })
-
-// The highest chance of rain in the next hours, when it is worth an umbrella.
-export function getRainChance(forecast: Forecast): number | null {
-  const probabilities = forecast.hours
-    .slice(0, rainAlertHours)
-    .flatMap((hour) => (hour.precipitationProbability === null ? [] : [hour.precipitationProbability]))
-  const highest = Math.max(...probabilities)
-
-  return highest >= rainAlertProbability ? Math.round(highest) : null
-}
 
 // The highest chance of rain at dawn, in the morning, in the afternoon and in the evening of today,
 // and whether each part is over at the local time of the place.

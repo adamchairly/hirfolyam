@@ -59,7 +59,7 @@ A state moves one step, always the same way.
 |---|---|
 | `text-red-400` | the rate rises, with an up arrow and `+` |
 | `text-emerald-400` | the rate falls, with a down arrow and `−` |
-| `text-sky-300` | precipitation, with a drop or umbrella icon |
+| `text-sky-300` | precipitation, with a drop icon |
 | `bg-amber-300 text-neutral-950` | search match |
 
 ### Not allowed
