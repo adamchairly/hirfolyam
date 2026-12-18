@@ -6,7 +6,7 @@ import { ArticleList } from '@/components/article-list'
 import { ArticleListSkeleton } from '@/components/article-list-skeleton'
 import { DisabledSourcesMessage } from '@/components/disabled-sources-message'
 import { InfiniteScroll } from '@/components/infinite-scroll'
-import { Button } from '@/components/ui/button'
+import { EmptyMessage, ErrorMessage } from '@/components/messages'
 import { useArticles } from '@/hooks/use-articles'
 import { useDebouncedValue } from '@/hooks/use-debounced-value'
 import { maximumSearchLength, searchDelay } from '@/lib/search'
@@ -60,25 +60,13 @@ function SearchResults({ search }: SearchResultsProps) {
 
       {!isLoading && !error && articles.length === 0 && (
         hasEnabledSources ? (
-          <div className="space-y-2 py-16 text-center">
-            <h2 className="text-xl font-semibold">Nincs találat.</h2>
-            <p className="text-neutral-400">
-              Próbálj másik szót vagy rövidebb kifejezést.
-            </p>
-          </div>
+          <EmptyMessage title="Nincs találat.">Próbálj másik szót vagy rövidebb kifejezést.</EmptyMessage>
         ) : (
           <DisabledSourcesMessage />
         )
       )}
 
-      {error && (
-        <div className="space-y-4 py-12 text-center">
-          <p role="alert" className="text-neutral-300">{error}</p>
-          <Button variant="outline" onClick={retry}>
-            Újrapróbálom
-          </Button>
-        </div>
-      )}
+      {error && <ErrorMessage onRetry={retry}>{error}</ErrorMessage>}
 
       {articles.length > 0 && !error && (
         <InfiniteScroll
@@ -111,13 +99,9 @@ export function SearchPage() {
       </h1>
 
       {isTooLong ? (
-        <p role="alert" className="py-12 text-center text-neutral-300">
-          Legfeljebb {maximumSearchLength} karakterre kereshetsz.
-        </p>
+        <ErrorMessage>Legfeljebb {maximumSearchLength} karakterre kereshetsz.</ErrorMessage>
       ) : !query ? (
-        <p role="status" className="py-16 text-center text-neutral-400">
-          Írj be egy szót vagy kifejezést a kereséshez.
-        </p>
+        <EmptyMessage>Írj be egy szót vagy kifejezést a kereséshez.</EmptyMessage>
       ) : isPending ? (
         <div>
           <SearchToolbar>Keresés…</SearchToolbar>

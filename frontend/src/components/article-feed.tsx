@@ -4,8 +4,8 @@ import { DisabledSourcesMessage } from '@/components/disabled-sources-message'
 import { useRef } from 'react'
 
 import { InfiniteScroll } from '@/components/infinite-scroll'
+import { EmptyMessage, ErrorMessage } from '@/components/messages'
 import { NewArticlesButton } from '@/components/new-articles-button'
-import { Button } from '@/components/ui/button'
 import { useArticles } from '@/hooks/use-articles'
 
 interface ArticleFeedProps {
@@ -56,24 +56,13 @@ export function ArticleFeed({ category, label, emptyMessage }: ArticleFeedProps)
 
       {!isLoading && !error && articles.length === 0 && (
         hasEnabledSources ? (
-          <p role="status" className="py-16 text-center text-neutral-400">
-            {emptyMessage}
-          </p>
+          <EmptyMessage>{emptyMessage}</EmptyMessage>
         ) : (
           <DisabledSourcesMessage />
         )
       )}
 
-      {error && (
-        <div className="space-y-4 py-12 text-center">
-          <p role="alert" className="text-neutral-300">
-            {error}
-          </p>
-          <Button variant="outline" onClick={retry}>
-            Újrapróbálom
-          </Button>
-        </div>
-      )}
+      {error && <ErrorMessage onRetry={retry}>{error}</ErrorMessage>}
 
       {articles.length > 0 && !error && (
         <InfiniteScroll

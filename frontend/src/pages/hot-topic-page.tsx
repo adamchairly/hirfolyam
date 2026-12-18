@@ -3,8 +3,8 @@ import { useParams } from 'react-router-dom'
 
 import { ArticleList } from '@/components/article-list'
 import { ArticleListSkeleton } from '@/components/article-list-skeleton'
+import { EmptyMessage, ErrorMessage } from '@/components/messages'
 import { PageHeader } from '@/components/page-header'
-import { Button } from '@/components/ui/button'
 import { useHotTopic } from '@/hooks/use-hot-topic'
 import { useSourceSelection } from '@/hooks/use-source-selection'
 
@@ -53,21 +53,10 @@ function HotTopicArticles({ id }: { id: number }) {
       )}
 
       {topic && articles.length === 0 && (
-        <p role="status" className="py-16 text-center text-neutral-400">
-          Az összefoglaló cikkei kikapcsolt forrásokból származnak.
-        </p>
+        <EmptyMessage>Az összefoglaló cikkei kikapcsolt forrásokból származnak.</EmptyMessage>
       )}
 
-      {error && (
-        <div className="space-y-4 py-12 text-center">
-          <p role="alert" className="text-neutral-300">
-            {error}
-          </p>
-          <Button variant="outline" onClick={retry}>
-            Újrapróbálom
-          </Button>
-        </div>
-      )}
+      {error && <ErrorMessage onRetry={retry}>{error}</ErrorMessage>}
     </>
   )
 }

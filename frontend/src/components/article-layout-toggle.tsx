@@ -1,8 +1,8 @@
 import { LayoutGrid, LayoutList, type LucideIcon } from 'lucide-react'
 
+import { ControlButton, ControlTrack } from '@/components/control'
 import { useArticleLayout } from '@/hooks/use-article-layout'
 import type { ArticleLayout } from '@/lib/article-layout'
-import { cn } from '@/lib/utils'
 
 const options: { value: ArticleLayout, label: string, icon: LucideIcon }[] = [
   {
@@ -17,34 +17,25 @@ const options: { value: ArticleLayout, label: string, icon: LucideIcon }[] = [
   },
 ]
 
-interface ArticleLayoutToggleProps {
-  className?: string
-}
-
-export function ArticleLayoutToggle({ className }: ArticleLayoutToggleProps) {
+export function ArticleLayoutToggle() {
   const { layout, updateLayout } = useArticleLayout()
 
   return (
-    <div
-      role="group"
-      aria-label="Elrendezés"
-      className={cn('inline-flex items-center gap-0.5 rounded-md bg-neutral-900/35 p-0.5', className)}
-    >
+    <ControlTrack label="Elrendezés">
       {options.map((option) => (
-        <button
+        <ControlButton
           key={option.value}
-          type="button"
+          size="icon"
           aria-label={option.label}
           aria-pressed={layout === option.value}
           title={option.label}
-          className="inline-flex size-7 items-center justify-center rounded-[4px] text-neutral-500 outline-none transition-colors hover:text-neutral-200 focus-visible:ring-2 focus-visible:ring-ring/50 aria-pressed:bg-neutral-900 aria-pressed:text-neutral-50"
           onClick={() => {
             updateLayout(option.value)
           }}
         >
           <option.icon strokeWidth={1.75} className="size-4" />
-        </button>
+        </ControlButton>
       ))}
-    </div>
+    </ControlTrack>
   )
 }
