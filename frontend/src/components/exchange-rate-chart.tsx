@@ -1,9 +1,8 @@
-import { ChevronDown, ChevronUp } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import uPlot from 'uplot'
 import 'uplot/dist/uPlot.min.css'
 
-import { cn } from '@/lib/utils'
+import { getRateFormatter, rateDateFormatter, toRateDate } from '@/lib/exchange-rate-format'
 
 export interface ExchangeRatePoint {
   date: string
@@ -13,8 +12,15 @@ export interface ExchangeRatePoint {
 interface ExchangeRateChartProps {
   label: string
   points: ExchangeRatePoint[]
-  // A currency worth only a few forints needs more decimals to show its moves.
   fractionDigits?: number
+  // Gets the index of the point under the cursor, and null when the cursor leaves the chart.
+  onHover?: (index: number | null) => void
+}
+
+// The point under the cursor, with the middle of its date label from the left edge of the chart, in CSS pixels.
+interface HoveredPoint {
+  index: number
+  left: number
 }
 
 // The chart draws on a canvas, so the colors are given as values. They follow the card's neutral-900 surface.
@@ -26,43 +32,14 @@ const axisTextColor = '#a3a3a3'
 const fontFamily = 'Inter, ui-sans-serif, system-ui, sans-serif'
 const axisFontSize = 11
 const axisFont = `${axisFontSize}px ${fontFamily}`
-const chartHeight = 240
-// Room under the plot for the date labels
+// Room under the plot for the date labels. The h-6 of the hovered date covers the same band.
 const dateAxisHeight = 24
 // The least space between two date labels, in CSS pixels
 const dateLabelGap = 8
 const dayInMilliseconds = 24 * 60 * 60 * 1000
 
-const percentageFormatter = new Intl.NumberFormat('hu-HU', {
-  style: 'percent',
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-})
-
-const dateFormatter = new Intl.DateTimeFormat('hu-HU', {
-  year: 'numeric',
-  month: 'short',
-  day: 'numeric',
-})
-
 const dayFormatter = new Intl.DateTimeFormat('hu-HU', { month: 'short', day: 'numeric' })
 const monthFormatter = new Intl.DateTimeFormat('hu-HU', { month: 'short' })
-
-const numberFormatters = new Map<number, Intl.NumberFormat>()
-
-function getNumberFormatter(fractionDigits: number): Intl.NumberFormat {
-  let formatter = numberFormatters.get(fractionDigits)
-
-  if (!formatter) {
-    formatter = new Intl.NumberFormat('hu-HU', {
-      minimumFractionDigits: fractionDigits,
-      maximumFractionDigits: fractionDigits,
-    })
-    numberFormatters.set(fractionDigits, formatter)
-  }
-
-  return formatter
-}
 
 interface DateTick {
   index: number
@@ -75,15 +52,9 @@ interface DateAxisPlan {
   steps: number[]
 }
 
-function toDate(date: string): Date {
-  const [year, month, day] = date.split('-').map(Number)
-
-  return new Date(year, month - 1, day)
-}
-
 // Every day up to a month and a half, then the first day of each month, past a bit more than a year the first day of each year.
 function getDateAxisPlan(points: ExchangeRatePoint[]): DateAxisPlan {
-  const dates = points.map((point) => toDate(point.date))
+  const dates = points.map((point) => toRateDate(point.date))
   const spanDays = dates.length > 0 ? (dates[dates.length - 1].getTime() - dates[0].getTime()) / dayInMilliseconds : 0
 
   if (spanDays <= 45) {
@@ -160,19 +131,20 @@ function drawDateAxis(chart: uPlot, plan: DateAxisPlan) {
 // As many decimals as the step between two ticks has, so steps such as 2,5 or 0,0005 keep their own labels.
 function formatRateTicks(_chart: uPlot, splits: number[], _axisIndex: number, _space: number, increment: number) {
   const [, decimals = ''] = String(Number(increment.toFixed(6))).split('.')
-  const formatter = getNumberFormatter(decimals.length)
+  const formatter = getRateFormatter(decimals.length)
 
   return splits.map((split) => formatter.format(split))
 }
 
 function createOptions(
   width: number,
+  height: number,
   readDateAxisPlan: () => DateAxisPlan,
-  onHover: (index: number | null) => void,
+  onHover: (point: HoveredPoint | null) => void,
 ): uPlot.Options {
   return {
     width,
-    height: chartHeight,
+    height,
     padding: [8, 8, dateAxisHeight, 0],
     legend: { show: false },
     select: { show: false, left: 0, top: 0, width: 0, height: 0 },
@@ -231,35 +203,35 @@ function createOptions(
       ],
       setCursor: [
         (chart) => {
-          onHover(chart.cursor.idx ?? null)
+          const index = chart.cursor.idx
+
+          onHover(index === null || index === undefined
+            ? null
+            : { index, left: chart.bbox.left / uPlot.pxRatio + chart.valToPos(chart.data[0][index], 'x') })
         },
       ],
     },
   }
 }
 
-function getMovement(change: number) {
-  if (change > 0) {
-    return { className: 'text-red-400', icon: ChevronUp, sign: '+' }
-  }
-
-  if (change < 0) {
-    return { className: 'text-emerald-400', icon: ChevronDown, sign: '−' }
-  }
-
-  return { className: 'text-neutral-400', icon: null, sign: '' }
-}
-
-export function ExchangeRateChart({ label, points, fractionDigits = 2 }: ExchangeRateChartProps) {
+// Only the chart: the rates themselves are shown by the page. The date of the point under the cursor
+// takes the place of the date labels.
+export function ExchangeRateChart({ label, points, fractionDigits = 2, onHover }: ExchangeRateChartProps) {
   const containerRef = useRef<HTMLDivElement>(null)
+  const dateRef = useRef<HTMLTimeElement>(null)
   const chartRef = useRef<uPlot | null>(null)
   const dateAxisPlanRef = useRef<DateAxisPlan>({ ticks: [], steps: [1] })
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
+  const onHoverRef = useRef(onHover)
+  const [hovered, setHovered] = useState<HoveredPoint | null>(null)
   const data = useMemo<uPlot.AlignedData>(() => [
     points.map((_point, index) => index),
     points.map((point) => point.rate),
   ], [points])
   const dateAxisPlan = useMemo(() => getDateAxisPlan(points), [points])
+
+  useEffect(() => {
+    onHoverRef.current = onHover
+  }, [onHover])
 
   useEffect(() => {
     const container = containerRef.current
@@ -268,13 +240,26 @@ export function ExchangeRateChart({ label, points, fractionDigits = 2 }: Exchang
       return
     }
 
+    // The cursor reports every mouse move, but the page only needs to know when it reaches another point.
+    let hoveredIndex: number | null = null
     const chart = new uPlot(
-      createOptions(container.clientWidth, () => dateAxisPlanRef.current, setHoveredIndex),
+      createOptions(container.clientWidth, container.clientHeight, () => dateAxisPlanRef.current, (point) => {
+        const index = point?.index ?? null
+
+        if (index === hoveredIndex) {
+          return
+        }
+
+        hoveredIndex = index
+        setHovered(point)
+        onHoverRef.current?.(index)
+      }),
       [[], []],
       container,
     )
+    // The height comes from the container's classes, so it can change with the screen width.
     const observer = new ResizeObserver(() => {
-      chart.setSize({ width: container.clientWidth, height: chartHeight })
+      chart.setSize({ width: container.clientWidth, height: container.clientHeight })
     })
 
     chartRef.current = chart
@@ -292,41 +277,48 @@ export function ExchangeRateChart({ label, points, fractionDigits = 2 }: Exchang
     chartRef.current?.setData(data)
   }, [data, dateAxisPlan])
 
-  const rateFormatter = getNumberFormatter(fractionDigits)
+  // Centred under the point, but kept inside the chart at the edges.
+  useLayoutEffect(() => {
+    const date = dateRef.current
+    const container = containerRef.current
+
+    if (!hovered || !date || !container) {
+      return
+    }
+
+    const width = date.offsetWidth
+
+    date.style.left = `${Math.min(Math.max(hovered.left - width / 2, 0), container.clientWidth - width)}px`
+  }, [hovered])
+
+  const rateFormatter = getRateFormatter(fractionDigits)
   const first = points[0]
   const latest = points[points.length - 1]
-  const shown = hoveredIndex !== null && hoveredIndex < points.length ? points[hoveredIndex] : latest
-  const change = shown.rate - first.rate
-  const movement = getMovement(change)
+  const hoveredPoint = hovered && hovered.index < points.length ? points[hovered.index] : null
   const rates = points.map((point) => point.rate)
-  const summary = `${label}: ${dateFormatter.format(toDate(first.date))} ${rateFormatter.format(first.rate)} Ft, `
-    + `${dateFormatter.format(toDate(latest.date))} ${rateFormatter.format(latest.rate)} Ft. `
+  const summary = `${label}: ${rateDateFormatter.format(toRateDate(first.date))} ${rateFormatter.format(first.rate)} Ft, `
+    + `${rateDateFormatter.format(toRateDate(latest.date))} ${rateFormatter.format(latest.rate)} Ft. `
     + `Legalacsonyabb ${rateFormatter.format(Math.min(...rates))} Ft, legmagasabb ${rateFormatter.format(Math.max(...rates))} Ft.`
 
   return (
-    <figure role="img" aria-label={summary}>
-      <div aria-hidden="true">
-        <div className="flex items-baseline justify-between gap-4 text-xs text-neutral-400">
-          <span className="font-semibold tracking-wide text-neutral-300">{label}</span>
-          <time dateTime={shown.date}>{dateFormatter.format(toDate(shown.date))}</time>
-        </div>
+    <figure role="img" aria-label={summary} className="relative">
+      <div
+        ref={containerRef}
+        aria-hidden="true"
+        className="h-60 overflow-hidden sm:h-80 [&_.u-cursor-x]:border-solid [&_.u-cursor-x]:border-neutral-500"
+      />
 
-        <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <span className="text-2xl font-semibold tracking-tight text-neutral-50">
-            {rateFormatter.format(shown.rate)} Ft
-          </span>
-          <span className={cn('flex items-center gap-0.5 text-xs font-medium tabular-nums', movement.className)}>
-            {movement.icon && <movement.icon strokeWidth={2.5} className="size-3.5" />}
-            {movement.sign}{rateFormatter.format(Math.abs(change))} Ft
-            ({movement.sign}{percentageFormatter.format(Math.abs(change) / first.rate)})
-          </span>
+      {hoveredPoint && (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-neutral-900">
+          <time
+            ref={dateRef}
+            dateTime={hoveredPoint.date}
+            className="absolute top-1 rounded-sm bg-neutral-200 px-1.5 py-[3px] text-[11px] leading-none font-semibold whitespace-nowrap text-neutral-900"
+          >
+            {rateDateFormatter.format(toRateDate(hoveredPoint.date))}
+          </time>
         </div>
-
-        <div
-          ref={containerRef}
-          className="mt-4 h-[240px] overflow-hidden [&_.u-cursor-x]:border-solid [&_.u-cursor-x]:border-neutral-500"
-        />
-      </div>
+      )}
     </figure>
   )
 }
