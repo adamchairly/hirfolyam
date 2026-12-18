@@ -11,7 +11,8 @@ interface HorizontalScrollerProps {
   children: ReactNode
 }
 
-const arrowClassName = 'absolute top-1/2 z-10 hidden size-8 -translate-y-1/2 items-center justify-center rounded-md bg-neutral-900 text-neutral-50 shadow-lg shadow-black/40 transition-colors hover:bg-neutral-950 sm:flex'
+// Bare arrows in the padding of the panel, so they neither cover the data nor draw the eye from it.
+const arrowClassName = 'absolute top-1/2 z-10 hidden size-8 -translate-y-1/2 items-center justify-center rounded-md text-neutral-400 transition-colors hover:text-neutral-50 sm:flex'
 
 const fadeClassName = 'pointer-events-none absolute inset-y-0 w-8 from-background'
 
@@ -87,7 +88,7 @@ export function HorizontalScroller({ label, previousLabel, nextLabel, className,
         <button
           type="button"
           aria-label={previousLabel}
-          className={cn(arrowClassName, '-left-3')}
+          className={cn(arrowClassName, '-left-6')}
           onClick={() => {
             page(-1)
           }}
@@ -100,7 +101,7 @@ export function HorizontalScroller({ label, previousLabel, nextLabel, className,
         <button
           type="button"
           aria-label={nextLabel}
-          className={cn(arrowClassName, '-right-3')}
+          className={cn(arrowClassName, '-right-6')}
           onClick={() => {
             page(1)
           }}
