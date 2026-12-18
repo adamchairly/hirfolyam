@@ -23,14 +23,18 @@ interface HoveredPoint {
   left: number
 }
 
-// The chart draws on a canvas, so the colors are given as values. They follow the card's neutral-900 surface.
-const lineColor = '#338ced'
-const areaColor = 'rgb(51 140 237 / 0.1)'
-const surfaceColor = '#171717'
-const gridColor = '#262626'
+// The chart draws on a canvas, so the colors are given as values. The accent of the charts is white,
+// the neutral-100 of the chosen tabs, the same as the temperature curves.
+// The grid has the neutral-700 of the borders. The surface is only used by the point under the cursor, which is an element
+// and not drawn on the canvas, so it can follow the background the chart sits on.
+const lineColor = '#f5f5f5'
+const areaColor = 'rgb(245 245 245 / 0.1)'
+const surfaceColor = 'var(--background)'
+const gridColor = '#404040'
 const axisTextColor = '#a3a3a3'
 const fontFamily = 'Inter, ui-sans-serif, system-ui, sans-serif'
-const axisFontSize = 11
+// As large as text-xs, like the small texts around the chart.
+const axisFontSize = 12
 const axisFont = `${axisFontSize}px ${fontFamily}`
 // Room under the plot for the date labels. The h-6 of the hovered date covers the same band.
 const dateAxisHeight = 24
@@ -183,7 +187,7 @@ function createOptions(
         grid: { stroke: gridColor, width: 1 },
         ticks: { show: false },
         gap: 6,
-        size: 44,
+        size: 50,
       },
     ],
     series: [
@@ -309,11 +313,11 @@ export function ExchangeRateChart({ label, points, fractionDigits = 2, onHover }
       />
 
       {hoveredPoint && (
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-neutral-900">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-background">
           <time
             ref={dateRef}
             dateTime={hoveredPoint.date}
-            className="absolute top-1 rounded-sm bg-neutral-200 px-1.5 py-[3px] text-[11px] leading-none font-semibold whitespace-nowrap text-neutral-900"
+            className="absolute top-1 rounded-sm bg-neutral-100 px-1.5 py-[3px] text-xs leading-none font-semibold whitespace-nowrap text-neutral-950"
           >
             {rateDateFormatter.format(toRateDate(hoveredPoint.date))}
           </time>

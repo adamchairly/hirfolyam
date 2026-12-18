@@ -26,10 +26,11 @@ const percentageFormatter = new Intl.NumberFormat('hu-HU', {
   maximumFractionDigits: 2,
 })
 
-// The same track as the segmented controls, only larger.
-// The pressed tile has the color of the chart box under it, so the two read as one.
-const trackClassName = 'grid grid-cols-2 gap-0.5 rounded-md bg-neutral-900/35 p-0.5 md:grid-cols-4'
-const tileClassName = 'flex min-w-0 flex-col items-start gap-0.5 rounded-[4px] px-3 py-2.5 sm:px-4 sm:py-3'
+// Every tab is faintly underlined, which shows that it can be clicked. The line of the chosen one is white,
+// like a tab of the main navigation. The rates are set like the titles of the articles.
+// Without padding the rates line up with the edge of the chart under them.
+const trackClassName = 'grid grid-cols-2 gap-x-4 gap-y-3 sm:gap-x-6 md:grid-cols-4'
+const tileClassName = 'flex min-w-0 flex-col items-start gap-1 border-b-2 border-neutral-700 pt-1 pb-3'
 
 function getMovement(change: number) {
   if (change > 0) {
@@ -58,29 +59,32 @@ export function CurrencyTiles({ tiles, selectedKey, onSelect }: CurrencyTilesPro
             aria-pressed={tile.key === selectedKey}
             className={cn(
               tileClassName,
-              'group text-left outline-none transition-colors hover:not-aria-pressed:bg-neutral-900/50 focus-visible:ring-2 focus-visible:ring-ring/50 aria-pressed:bg-neutral-900',
+              'group rounded-t-sm text-left outline-none transition-colors hover:not-aria-pressed:border-neutral-500 focus-visible:ring-2 focus-visible:ring-ring/50 aria-pressed:border-neutral-100',
             )}
             onClick={() => {
               onSelect(tile.key)
             }}
           >
-            <span className="text-xs font-semibold tracking-wide text-neutral-400 group-aria-pressed:text-neutral-300">
+            <span className="text-xs font-semibold text-neutral-400 group-aria-pressed:text-neutral-50">
               {tile.label}
             </span>
 
-            <span className="text-lg font-semibold tracking-tight whitespace-nowrap tabular-nums text-neutral-300 group-aria-pressed:text-neutral-50 sm:text-xl">
+            <span className="type-title whitespace-nowrap tabular-nums text-neutral-300 transition-colors group-hover:text-neutral-50 group-aria-pressed:text-neutral-50">
               {formatter.format(tile.rate)} Ft
             </span>
 
+            {/* On the narrowest phones the percentage goes on a line of its own. */}
             <span
               className={cn(
-                'flex items-center gap-0.5 text-[11px] font-medium whitespace-nowrap tabular-nums sm:text-xs',
+                'flex flex-wrap items-center gap-x-1 text-xs font-medium whitespace-nowrap tabular-nums',
                 movement.className,
               )}
             >
-              {movement.icon && <movement.icon aria-hidden="true" strokeWidth={2.5} className="size-3.5" />}
-              {movement.sign}{formatter.format(Math.abs(change))} Ft
-              ({movement.sign}{percentageFormatter.format(Math.abs(change) / tile.first)})
+              <span className="flex items-center gap-0.5">
+                {movement.icon && <movement.icon aria-hidden="true" strokeWidth={2.5} className="size-3.5" />}
+                {movement.sign}{formatter.format(Math.abs(change))} Ft
+              </span>
+              <span>({movement.sign}{percentageFormatter.format(Math.abs(change) / tile.first)})</span>
             </span>
           </button>
         )
@@ -95,8 +99,8 @@ export function CurrencyTilesSkeleton({ count }: { count: number }) {
       {Array.from({ length: count }, (_item, index) => (
         <div key={index} className={tileClassName}>
           <Skeleton className="h-4 w-14" />
-          <Skeleton className="mt-1 h-6 w-24" />
-          <Skeleton className="mt-1 h-3.5 w-28" />
+          <Skeleton className="h-7 w-28 sm:h-8 lg:h-10" />
+          <Skeleton className="h-4 w-28" />
         </div>
       ))}
     </div>

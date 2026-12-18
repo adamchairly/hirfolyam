@@ -1,11 +1,14 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
+import { ControlButton, ControlTrack } from '@/components/control'
 import { CurrencyTiles, CurrencyTilesSkeleton } from '@/components/currency-tiles'
 import type { ExchangeRatePoint } from '@/components/exchange-rate-chart'
-import { Button } from '@/components/ui/button'
+import { EmptyMessage, ErrorMessage } from '@/components/messages'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useExchangeRateHistory } from '@/hooks/use-exchange-rate-history'
+import { panelClassName } from '@/lib/panel'
+import { cn } from '@/lib/utils'
 import type { HistoricalExchangeRate } from '@/types/exchange-rate'
 
 // The chart library loads only on this page.
@@ -48,13 +51,12 @@ const defaultRange = ranges[1]
 const defaultCurrency = currencies[0]
 // The chosen currency is kept in the address, so a link opens the same chart. The default one leaves it out.
 const currencyParam = 'currency'
-// min-w-0 lets the box shrink below the width of the drawn chart, so the chart follows the page width.
-const cardClassName = 'mt-2 min-w-0 rounded-md bg-neutral-900 p-4 sm:p-6'
+const chartClassName = 'mt-4'
 const chartSkeletonClassName = 'h-60 w-full sm:h-80'
 const ecbUrl = 'https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html'
 // The ECB has no dinar rate, so RSD/HUF divides the ECB forint rate by the euro rate of the National Bank of Serbia.
 const nbsUrl = 'https://webappcenter.nbs.rs/ExchangeRateWebApp/ExchangeRate/CurrentMiddleRate'
-const sourceLinkClassName = 'transition-colors hover:text-neutral-300'
+const sourceLinkClassName = 'transition-colors hover:text-neutral-50 hover:underline'
 
 // Starts with the rate in effect on the first day, so a range opening on a weekend still has its starting rate.
 function getRangeRates(rates: HistoricalExchangeRate[], range: ChartRange): HistoricalExchangeRate[] {
@@ -114,33 +116,28 @@ export function RatesPage() {
 
       {/* On the left, above the tiles it changes. Across the whole width on phones, so it is easy to tap. */}
       <div className="flex pt-6">
-        <div
-          role="group"
-          aria-label="Időszak"
-          className="grid w-full grid-cols-5 gap-0.5 rounded-md bg-neutral-900/35 p-0.5 sm:inline-flex sm:w-auto sm:items-center"
-        >
+        <ControlTrack label="Időszak" className="grid w-full grid-cols-5 sm:inline-flex sm:w-auto">
           {ranges.map((option) => (
-            <button
+            <ControlButton
               key={option.label}
-              type="button"
               aria-pressed={range === option}
-              className="inline-flex h-7 items-center justify-center rounded-[4px] px-2.5 text-xs font-medium whitespace-nowrap text-neutral-500 outline-none transition-colors hover:text-neutral-200 focus-visible:ring-2 focus-visible:ring-ring/50 aria-pressed:bg-neutral-900 aria-pressed:text-neutral-50"
               onClick={() => {
                 setRange(option)
               }}
             >
               {option.label}
-            </button>
+            </ControlButton>
           ))}
-        </div>
+        </ControlTrack>
       </div>
 
-      <div className="mt-4">
+      {/* The tabs and their chart share one panel, so they read as one. */}
+      <div className={cn('mt-4', panelClassName)}>
         {rangeRates.length > 0 && (
           <>
             <CurrencyTiles tiles={tiles} selectedKey={currency.key} onSelect={selectCurrency} />
 
-            <div className={cardClassName}>
+            <div className={chartClassName}>
               <Suspense fallback={<Skeleton className={chartSkeletonClassName} />}>
                 <ExchangeRateChart
                   label={currency.label}
@@ -153,23 +150,14 @@ export function RatesPage() {
           </>
         )}
 
-        {rates && rangeRates.length === 0 && (
-          <p role="status" className="py-12 text-center text-neutral-400">
-            Még nincs árfolyamadat.
-          </p>
-        )}
+        {rates && rangeRates.length === 0 && <EmptyMessage>Még nincs árfolyamadat.</EmptyMessage>}
 
         {!rates && !hasError && <RatesSkeleton />}
 
-        {!rates && hasError && (
-          <div className="space-y-4 py-12 text-center">
-            <p role="alert" className="text-neutral-300">Az árfolyamok most nem elérhetők.</p>
-            <Button variant="outline" onClick={retry}>Újrapróbálom</Button>
-          </div>
-        )}
+        {!rates && hasError && <ErrorMessage onRetry={retry}>Az árfolyamok most nem elérhetők.</ErrorMessage>}
       </div>
 
-      <p className="mt-6 text-center text-[11px] text-neutral-500">
+      <p className="mt-6 text-center text-xs leading-5 text-neutral-400">
         Forrás:
         {' '}
         <a href={ecbUrl} target="_blank" rel="noopener noreferrer" className={sourceLinkClassName}>
@@ -193,7 +181,7 @@ function RatesSkeleton() {
       <div aria-hidden="true">
         <CurrencyTilesSkeleton count={currencies.length} />
 
-        <div className={cardClassName}>
+        <div className={chartClassName}>
           <Skeleton className={chartSkeletonClassName} />
         </div>
       </div>
