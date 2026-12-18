@@ -81,9 +81,7 @@ export function ArticleItem({ article, now, search = '', layout = 'list', showLe
       <div className={cn('min-w-0 flex-1', isGrid && 'flex flex-col')}>
         <h2
           ref={titleRef}
-          className={isGrid
-            ? 'text-base leading-snug font-bold tracking-tight text-neutral-50 sm:text-lg'
-            : 'text-xl leading-snug font-bold tracking-tight text-neutral-50 sm:text-2xl lg:text-[1.75rem]'}
+          className={cn('text-neutral-50', isGrid ? 'type-subtitle' : 'type-title')}
         >
           <a
             href={article.url}
@@ -126,7 +124,7 @@ export function ArticleItem({ article, now, search = '', layout = 'list', showLe
               aria-label={isSaved ? 'Eltávolítás a mentett hírek közül' : 'Mentés a mentett hírek közé'}
               aria-pressed={isSaved}
               title={isSaved ? 'Mentve' : 'Mentés'}
-              className="-my-1 -ml-1.5 -mr-1 inline-flex size-7 shrink-0 items-center justify-center rounded-md text-neutral-400 transition-colors hover:text-neutral-100 aria-pressed:text-neutral-50"
+              className="-my-1 -ml-1.5 -mr-1 inline-flex size-7 shrink-0 items-center justify-center rounded-md text-neutral-400 transition-colors hover:text-neutral-50 aria-pressed:text-neutral-50"
               onClick={() => {
                 toggleBookmark(article.id)
               }}

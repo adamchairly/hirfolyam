@@ -6,7 +6,7 @@ import { useVersion } from '@/hooks/use-version'
 
 const repositoryUrl = 'https://github.com/adamchairly/hirfolyam'
 
-const iconLinkClassName = 'text-neutral-400 transition-colors hover:text-neutral-100'
+const iconLinkClassName = 'text-neutral-400 transition-colors hover:text-neutral-50'
 
 export function SiteFooter() {
   const now = useCurrentTime()
@@ -39,7 +39,7 @@ export function SiteFooter() {
               href={`${repositoryUrl}/commit/${commit}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="transition-colors hover:text-neutral-100 hover:underline"
+              className="transition-colors hover:text-neutral-50 hover:underline"
             >
               {commit.slice(0, 7)}
             </a>

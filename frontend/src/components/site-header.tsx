@@ -8,6 +8,22 @@ import { useSourceSelection } from '@/hooks/use-source-selection'
 import { categories } from '@/lib/categories'
 import { cn } from '@/lib/utils'
 
+function getPageButtonClassName({ isActive }: { isActive: boolean }): string {
+  return cn(
+    'inline-flex size-10 items-center justify-center rounded-md transition-colors',
+    isActive ? 'bg-neutral-100 text-neutral-950' : 'bg-neutral-950 text-neutral-50 hover:bg-neutral-800',
+  )
+}
+
+function getTabClassName({ isActive }: { isActive: boolean }): string {
+  return cn(
+    'block whitespace-nowrap border-b-2 py-3 text-sm font-semibold transition-colors',
+    isActive
+      ? 'border-neutral-100 text-neutral-50'
+      : 'border-transparent text-neutral-400 hover:border-neutral-500 hover:text-neutral-50',
+  )
+}
+
 export function SiteHeader() {
   const [searchExpanded, setSearchExpanded] = useState(false)
   const { disabledCategorySlugs } = useSourceSelection()
@@ -69,12 +85,7 @@ export function SiteHeader() {
             to="/sources"
             aria-label="Testreszabás"
             title="Testreszabás"
-            className={({ isActive }) => cn(
-              'inline-flex size-10 items-center justify-center rounded-md transition-colors',
-              isActive
-                ? 'bg-neutral-100 text-neutral-950'
-                : 'bg-black text-neutral-100 hover:bg-neutral-800',
-            )}
+            className={getPageButtonClassName}
           >
             <SlidersHorizontal strokeWidth={1.75} className="size-5" />
           </NavLink>
@@ -82,12 +93,7 @@ export function SiteHeader() {
             to="/saved"
             aria-label="Mentett hírek"
             title="Mentett hírek"
-            className={({ isActive }) => cn(
-              'inline-flex size-10 items-center justify-center rounded-md transition-colors',
-              isActive
-                ? 'bg-neutral-100 text-neutral-950'
-                : 'bg-black text-neutral-100 hover:bg-neutral-800',
-            )}
+            className={getPageButtonClassName}
           >
             <Bookmark strokeWidth={1.75} className="size-5" />
           </NavLink>
@@ -100,12 +106,7 @@ export function SiteHeader() {
             <li>
               <NavLink
                 to="/fresh"
-                className={({ isActive }) => cn(
-                  'block whitespace-nowrap border-b-2 py-3 text-sm font-semibold transition-colors',
-                  isActive
-                    ? 'border-neutral-100 text-neutral-50'
-                    : 'border-transparent text-neutral-400 hover:border-neutral-600 hover:text-neutral-100',
-                )}
+                className={getTabClassName}
               >
                 Friss
               </NavLink>
@@ -115,12 +116,7 @@ export function SiteHeader() {
               <li key={category.slug}>
                 <NavLink
                   to={`/${category.slug}`}
-                  className={({ isActive }) => cn(
-                    'block whitespace-nowrap border-b-2 py-3 text-sm font-semibold transition-colors',
-                    isActive
-                      ? 'border-neutral-100 text-neutral-50'
-                      : 'border-transparent text-neutral-400 hover:border-neutral-600 hover:text-neutral-100',
-                  )}
+                  className={getTabClassName}
                 >
                   {category.name}
                 </NavLink>

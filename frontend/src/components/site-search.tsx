@@ -113,7 +113,7 @@ export function SiteSearch({ expanded, onExpandedChange }: SiteSearchProps) {
       ref={formRef}
       role="search"
       className={cn(
-        'flex h-10 max-w-full items-center gap-2 overflow-clip rounded-md bg-black px-[3px] transition-[width] duration-200 motion-reduce:transition-none sm:max-w-none',
+        'flex h-10 max-w-full items-center gap-2 overflow-clip rounded-md bg-neutral-950 px-[3px] transition-[width] duration-200 motion-reduce:transition-none sm:max-w-none',
         expanded
           ? 'w-full sm:w-60 md:w-56'
           : 'w-24 sm:w-26',
@@ -144,7 +144,7 @@ export function SiteSearch({ expanded, onExpandedChange }: SiteSearchProps) {
         aria-expanded={expanded}
         title={expanded ? 'Kereső bezárása' : 'Keresés'}
         className={cn(
-          'inline-flex h-8 shrink-0 items-center gap-2 rounded-sm bg-transparent px-2 text-xs font-semibold text-neutral-300 transition-colors hover:text-neutral-50 focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-inset focus-visible:outline-none sm:text-sm',
+          'inline-flex h-8 shrink-0 items-center gap-2 rounded-sm bg-transparent px-2 text-xs font-semibold text-neutral-300 transition-colors hover:text-neutral-50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none sm:text-sm',
           expanded ? 'w-8' : 'w-full',
         )}
         onClick={() => {

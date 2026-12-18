@@ -41,7 +41,7 @@ export function ScrollToTop() {
       size="icon"
       aria-label="Vissza a lap tetejére"
       title="Vissza a lap tetejére"
-      className="fixed right-4 bottom-4 z-40 size-12 rounded-full shadow-lg motion-reduce:transition-none sm:right-6 sm:bottom-6"
+      className="fixed right-4 bottom-4 z-40 size-12 rounded-full shadow-lg shadow-black/40 motion-reduce:transition-none sm:right-6 sm:bottom-6"
       onClick={scrollToTop}
     >
       <ArrowUp className="size-5" />

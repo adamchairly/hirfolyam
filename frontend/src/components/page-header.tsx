@@ -12,7 +12,7 @@ export function PageHeader({ title, lastUpdatedAt }: PageHeaderProps) {
 
   return (
     <header className="space-y-2 py-9 text-center sm:py-12">
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+      <h1 className="type-title">
         {title}
       </h1>
 

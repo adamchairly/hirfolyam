@@ -29,7 +29,7 @@ export function LastUpdated({ value, now }: LastUpdatedProps) {
   const elapsed = minutesAgo === 0 ? 'most' : `${minutesAgo} perce`
 
   return (
-    <p className="flex items-center justify-center gap-1.5 whitespace-nowrap text-[10px] leading-4 text-neutral-400 sm:text-[11px]">
+    <p className="flex items-center justify-center gap-1.5 whitespace-nowrap text-xs leading-4 text-neutral-400">
       <Clock strokeWidth={1.5} className="size-3 shrink-0" />
 
       <span>

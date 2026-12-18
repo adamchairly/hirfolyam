@@ -25,7 +25,7 @@ const dateFormatter = new Intl.DateTimeFormat('hu-HU', {
 function getRateMovement(rate: number | undefined, previous: number | undefined) {
   if (rate === undefined || previous === undefined) {
     return {
-      className: 'text-neutral-100',
+      className: 'text-neutral-50',
       icon: null,
       description: 'A változás nem érhető el.',
     }
@@ -35,7 +35,7 @@ function getRateMovement(rate: number | undefined, previous: number | undefined)
 
   if (change === 0) {
     return {
-      className: 'text-neutral-100',
+      className: 'text-neutral-50',
       icon: null,
       description: 'Változatlan.',
     }

@@ -30,6 +30,15 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
+/* The two title roles. With text-base, text-sm and text-xs they are the only text sizes, see docs/design.md. */
+@utility type-title {
+  @apply text-xl leading-snug font-bold tracking-tight sm:text-2xl lg:text-[1.75rem];
+}
+
+@utility type-subtitle {
+  @apply text-base leading-snug font-bold tracking-tight;
+}
+
 :root {
   color-scheme: dark;
   --background: var(--color-neutral-800);
