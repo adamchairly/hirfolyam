@@ -2,13 +2,19 @@ import { RotateCcw } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { CategorySettings } from '@/components/category-settings'
+import { ControlButton, ControlTrack } from '@/components/control'
+import { EmptyMessage, ErrorMessage } from '@/components/messages'
 import { PageToolbar } from '@/components/page-toolbar'
-import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSourceSelection } from '@/hooks/use-source-selection'
 import { categories } from '@/lib/categories'
+import { panelClassName } from '@/lib/panel'
+import { cn } from '@/lib/utils'
 
 const nameCollator = new Intl.Collator('hu-HU')
+// Space alone keeps the categories apart. The margin takes back the padding of the first and the last row,
+// so the panel has the same space on every side.
+const listClassName = '-my-2.5 space-y-1'
 
 export function SourcesPage() {
   const {
@@ -55,28 +61,24 @@ export function SourcesPage() {
       <PageToolbar
         title="Testreszabás"
         action={isReady && isCustomized && (
-          <div className="inline-flex items-center rounded-md bg-neutral-900/35 p-0.5">
-            <button
-              type="button"
-              aria-label="Visszaállítás"
-              onClick={resetSelection}
-              className="inline-flex size-7 items-center justify-center rounded-[4px] text-neutral-500 outline-none transition-colors hover:text-neutral-200 focus-visible:ring-2 focus-visible:ring-ring/50"
-            >
-              <RotateCcw strokeWidth={1.75} className="size-4" />
-            </button>
-          </div>
+          <ControlTrack>
+            <ControlButton variant="action" onClick={resetSelection}>
+              <RotateCcw aria-hidden="true" strokeWidth={1.75} className="size-4" />
+              Visszaállítás
+            </ControlButton>
+          </ControlTrack>
         )}
         status={isReady && (
           <p className="flex items-center gap-3 text-xs text-neutral-400">
             <span>
-              <span className="font-semibold tabular-nums text-neutral-100">
+              <span className="font-semibold tabular-nums text-neutral-50">
                 {enabledCategoryCount}/{categories.length}
               </span>
               {' '}téma
             </span>
 
             <span>
-              <span className="font-semibold tabular-nums text-neutral-100">
+              <span className="font-semibold tabular-nums text-neutral-50">
                 {enabledSourceCount}/{sources.length}
               </span>
               {' '}forrás
@@ -86,13 +88,13 @@ export function SourcesPage() {
       />
 
       {isLoading && (
-        <div aria-busy="true" className="mt-4">
+        <div aria-busy="true" className={cn('mt-4', panelClassName)}>
           <p role="status" className="sr-only">Források betöltése…</p>
-          <ul aria-hidden="true" className="divide-y divide-neutral-800 rounded-md bg-neutral-900">
+          <ul aria-hidden="true" className={listClassName}>
             {categories.map((category) => (
-              <li key={category.slug} className="flex items-center gap-3 px-4 py-4">
-                <Skeleton className="h-4 w-24" />
-                <Skeleton className="ml-auto h-5 w-14 rounded-full" />
+              <li key={category.slug} className="flex items-center gap-3 py-2.5">
+                <Skeleton className="h-5.5 w-20" />
+                <Skeleton className="ml-auto h-6 w-28 rounded-full sm:w-36" />
                 <Skeleton className="h-5 w-9 rounded-full" />
               </li>
             ))}
@@ -100,39 +102,34 @@ export function SourcesPage() {
         </div>
       )}
 
-      {!isLoading && error && (
-        <div className="space-y-4 py-12 text-center">
-          <p role="alert" className="text-neutral-300">{error}</p>
-          <Button variant="outline" onClick={retry}>Újrapróbálom</Button>
-        </div>
-      )}
+      {!isLoading && error && <ErrorMessage onRetry={retry}>{error}</ErrorMessage>}
 
       {!isLoading && !error && sources.length === 0 && (
-        <p role="status" className="py-16 text-center text-neutral-400">
-          Még nincs megjeleníthető hírforrás.
-        </p>
+        <EmptyMessage>Még nincs megjeleníthető hírforrás.</EmptyMessage>
       )}
 
       {isReady && (
-        <ul className="mt-4 divide-y divide-neutral-800 overflow-hidden rounded-md bg-neutral-900">
-          {sections.map(({ category, isEnabled, sources: sectionSources }) => (
-            <CategorySettings
-              key={category.slug}
-              category={category}
-              sources={sectionSources}
-              isEnabled={isEnabled}
-              isOpen={openSlugs.includes(category.slug)}
-              disabledSourceKeys={disabledSourceKeys}
-              onOpenChange={() => {
-                toggleOpen(category.slug)
-              }}
-              onToggleCategory={() => {
-                toggleCategory(category.slug)
-              }}
-              onToggleSource={toggleSource}
-            />
-          ))}
-        </ul>
+        <div className={cn('mt-4', panelClassName)}>
+          <ul className={listClassName}>
+            {sections.map(({ category, isEnabled, sources: sectionSources }) => (
+              <CategorySettings
+                key={category.slug}
+                category={category}
+                sources={sectionSources}
+                isEnabled={isEnabled}
+                isOpen={openSlugs.includes(category.slug)}
+                disabledSourceKeys={disabledSourceKeys}
+                onOpenChange={() => {
+                  toggleOpen(category.slug)
+                }}
+                onToggleCategory={() => {
+                  toggleCategory(category.slug)
+                }}
+                onToggleSource={toggleSource}
+              />
+            ))}
+          </ul>
+        </div>
       )}
     </>
   )

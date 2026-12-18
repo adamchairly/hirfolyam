@@ -1,13 +1,9 @@
-import { ChevronDown } from 'lucide-react'
-
-import { SourceIcon } from '@/components/source-icon'
+import { SourceChip } from '@/components/source-chip'
 import { SourceToggle } from '@/components/source-toggle'
 import { Switch } from '@/components/ui/switch'
 import { cn } from '@/lib/utils'
 import type { Category } from '@/types/article'
 import type { Source } from '@/types/source'
-
-const previewIconCount = 4
 
 interface CategorySettingsProps {
   category: Category
@@ -33,48 +29,29 @@ export function CategorySettings({
   const panelId = `category-${category.slug}-sources`
   const enabledCount = sources.filter((source) => !disabledSourceKeys.includes(source.key)).length
   // The sources with the most articles stand for the category, the stable sort keeps ties in name order.
-  const previewSources = sources
-    .toSorted((first, second) => second.articleCount - first.articleCount)
-    .slice(0, previewIconCount)
+  const previewSources = sources.toSorted((first, second) => second.articleCount - first.articleCount)
 
   return (
     <li>
-      <div className="flex items-center gap-3 pr-4">
+      <div className="flex items-center gap-2 sm:gap-3">
         <button
           type="button"
           aria-expanded={isOpen}
           aria-controls={panelId}
           onClick={onOpenChange}
-          className="flex min-w-0 flex-1 items-center gap-3 py-3.5 pl-4 text-left focus-visible:outline-offset-[-2px]"
+          className="group flex min-w-0 flex-1 items-center justify-between gap-2 rounded-md py-2.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
         >
           <span className={cn(
-            'truncate text-base font-semibold transition-colors',
-            isEnabled ? 'text-neutral-50' : 'text-neutral-500',
+            'type-subtitle truncate transition-colors',
+            isEnabled ? 'text-neutral-50' : 'text-neutral-500 group-hover:text-neutral-300',
           )}>
             {category.name}
           </span>
 
-          <span className="text-xs tabular-nums text-neutral-500">
+          <SourceChip sources={previewSources} isDimmed={!isEnabled} hasArrow>
             {enabledCount}/{sources.length}
-          </span>
-
-          <span
-            aria-hidden="true"
-            className={cn('ml-auto flex items-center transition-opacity', !isEnabled && 'opacity-40 grayscale')}
-          >
-            {previewSources.map((source) => (
-              <SourceIcon
-                key={source.key}
-                source={source}
-                className="-ml-1.5 size-5 rounded-full bg-neutral-800 ring-2 ring-neutral-900 first:ml-0"
-              />
-            ))}
-          </span>
-
-          <ChevronDown
-            aria-hidden="true"
-            className={cn('size-4 shrink-0 text-neutral-500 transition-transform', isOpen && 'rotate-180')}
-          />
+            <span className="max-sm:sr-only"> forrás</span>
+          </SourceChip>
         </button>
 
         <Switch
@@ -88,7 +65,8 @@ export function CategorySettings({
         <ul
           id={panelId}
           aria-label={category.name}
-          className="grid gap-0.5 border-t border-neutral-800 bg-neutral-950/30 p-2 sm:grid-cols-2 md:grid-cols-3"
+          // The rows reach past the edge of the panel's content, so their icons line up with the name of the category.
+          className="-mx-2 grid gap-x-2 pt-1 pb-6 sm:grid-cols-2 md:grid-cols-3"
         >
           {sources.map((source) => (
             <li key={source.key}>

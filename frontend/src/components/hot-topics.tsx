@@ -2,6 +2,9 @@ import { Popover } from 'radix-ui'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 
+import { ControlButton, ControlTrack } from '@/components/control'
+import { SourceChip } from '@/components/source-chip'
+import { SourceIcon } from '@/components/source-icon'
 import { useHotTopics } from '@/hooks/use-hot-topics'
 import { useHotTopicsVisibility } from '@/hooks/use-hot-topics-visibility'
 import { useSourceSelection } from '@/hooks/use-source-selection'
@@ -89,25 +92,19 @@ interface HotTopicPeriodSwitchProps {
 
 function HotTopicPeriodSwitch({ period, onChange }: HotTopicPeriodSwitchProps) {
   return (
-    <div
-      role="group"
-      aria-label="Összefoglaló időszaka"
-      className="inline-flex items-center gap-0.5 rounded-md bg-neutral-900/35 p-0.5"
-    >
+    <ControlTrack label="Összefoglaló időszaka">
       {periods.map((option) => (
-        <button
+        <ControlButton
           key={option.value}
-          type="button"
           aria-pressed={period === option.value}
-          className="inline-flex h-7 items-center rounded-[4px] px-2.5 text-xs font-medium text-neutral-500 outline-none transition-colors hover:text-neutral-200 focus-visible:ring-2 focus-visible:ring-ring/50 aria-pressed:bg-neutral-900 aria-pressed:text-neutral-50"
           onClick={() => {
             onChange(option.value)
           }}
         >
           {option.label}
-        </button>
+        </ControlButton>
       ))}
-    </div>
+    </ControlTrack>
   )
 }
 
@@ -119,12 +116,12 @@ interface HotTopicItemProps {
 function HotTopicItem({ topic, articles }: HotTopicItemProps) {
   return (
     // The item has the title's font size and line height, so the source button lines up with the title.
-    <li className="text-base leading-snug sm:text-lg">
+    <li className="text-base leading-snug">
       {/* The margin stays on the title's line when the button wraps to the next one. */}
-      <h3 className="mr-2 inline font-bold tracking-tight text-neutral-50">
+      <h3 className="type-subtitle mr-2 inline text-neutral-50">
         <Link
           to={`/topics/${topic.id}`}
-          className="underline-offset-4 transition-colors hover:text-white hover:underline"
+          className="underline-offset-4 hover:underline"
         >
           {topic.title}
         </Link>
@@ -138,8 +135,6 @@ function HotTopicItem({ topic, articles }: HotTopicItemProps) {
     </li>
   )
 }
-
-const stackedIconCount = 3
 
 function TopicSources({ articles }: { articles: HotTopicArticle[] }) {
   const [isOpen, setIsOpen] = useState(false)
@@ -179,24 +174,8 @@ function TopicSources({ articles }: { articles: HotTopicArticle[] }) {
 
   return (
     <Popover.Root open={isOpen} onOpenChange={setIsOpen}>
-      <Popover.Trigger
-        ref={triggerRef}
-        className="group inline-flex h-6 items-center gap-1.5 rounded-full bg-neutral-900 pr-2.5 pl-[3px] align-middle text-xs font-medium whitespace-nowrap text-neutral-300 transition-colors hover:bg-neutral-950 hover:text-neutral-50 data-[state=open]:bg-neutral-950 data-[state=open]:text-neutral-50"
-      >
-        <span className="flex -space-x-1">
-          {articles.slice(0, stackedIconCount).map((article) => (
-            // The ring takes the button's colour, so the overlapping icons look cut out.
-            <SourceIcon
-              key={article.id}
-              source={article.source}
-              className="size-4.5 ring-2 ring-neutral-900 transition-shadow group-hover:ring-neutral-950 group-data-[state=open]:ring-neutral-950"
-            />
-          ))}
-        </span>
-
-        <span className="tabular-nums">
-          {articles.length} forrás
-        </span>
+      <Popover.Trigger ref={triggerRef} className="group inline-flex rounded-full align-middle">
+        <SourceChip sources={articles.map((article) => article.source)}>{articles.length} forrás</SourceChip>
       </Popover.Trigger>
 
       <Popover.Portal>
@@ -262,10 +241,10 @@ function SourceList({ articles }: { articles: HotTopicArticle[] }) {
               <SourceIcon source={article.source} className="size-5" />
 
               <span className="min-w-0 flex-1">
-                <span className="block text-xs leading-4 font-semibold text-neutral-100">
+                <span className="block text-xs leading-4 font-semibold text-neutral-50">
                   {article.source.name}
                 </span>
-                <span className="mt-0.5 line-clamp-2 text-xs leading-4 text-neutral-400 transition-colors group-hover:text-neutral-300">
+                <span className="mt-0.5 line-clamp-2 text-xs leading-4 text-neutral-400 transition-colors group-hover:text-neutral-50">
                   {article.title}
                 </span>
               </span>
@@ -279,55 +258,4 @@ function SourceList({ articles }: { articles: HotTopicArticle[] }) {
 
 function canScrollDown(element: HTMLElement) {
   return element.scrollHeight - element.scrollTop - element.clientHeight > 1
-}
-
-interface SourceIconProps {
-  source: HotTopicArticle['source']
-  className?: string
-}
-
-// A light disc keeps the dark, transparent logos visible and the mixed shapes uniform.
-function SourceIcon({ source, className }: SourceIconProps) {
-  const [failedIconUrl, setFailedIconUrl] = useState<string | null>(null)
-  const [loadedIconUrl, setLoadedIconUrl] = useState<string | null>(null)
-  const icon = source.iconUrl
-  const hasIcon = Boolean(icon) && icon !== failedIconUrl
-  const isLoading = hasIcon && icon !== loadedIconUrl
-
-  return (
-    <span
-      className={cn(
-        'flex shrink-0 items-center justify-center overflow-hidden rounded-full',
-        isLoading ? 'animate-pulse bg-muted' : 'bg-neutral-50',
-        className,
-      )}
-    >
-      {icon && hasIcon ? (
-        // The icon stays hidden until it has fully loaded, so a slow one pulses instead of drawing in pieces.
-        <img
-          src={icon}
-          alt=""
-          width={20}
-          height={20}
-          loading="lazy"
-          decoding="async"
-          referrerPolicy="no-referrer"
-          className={cn(
-            'size-full object-cover transition-opacity duration-300 motion-reduce:transition-none',
-            isLoading ? 'opacity-0' : 'opacity-100',
-          )}
-          onLoad={() => {
-            setLoadedIconUrl(icon)
-          }}
-          onError={() => {
-            setFailedIconUrl(icon)
-          }}
-        />
-      ) : (
-        <span aria-hidden="true" className="text-[9px] leading-none font-bold text-neutral-900">
-          {source.name.slice(0, 1).toLocaleUpperCase('hu-HU')}
-        </span>
-      )}
-    </span>
-  )
 }

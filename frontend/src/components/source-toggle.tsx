@@ -18,22 +18,23 @@ export function SourceToggle({ source, isEnabled, onToggle }: SourceToggleProps)
       type="button"
       role="checkbox"
       aria-checked={isEnabled}
+      title={source.name}
       onClick={onToggle}
-      className="flex w-full items-center gap-3 rounded-md px-2 py-2 text-left transition-colors hover:bg-neutral-800/60 focus-visible:outline-offset-[-2px]"
+      className="group flex w-full items-center gap-3 rounded-md p-2 text-left transition-colors hover:bg-neutral-900 focus-visible:-outline-offset-2"
     >
       <SourceIcon source={source} className={cn('size-7', !isEnabled && 'opacity-40 grayscale')} />
 
       <span className="flex min-w-0 flex-1 flex-col">
         <span className={cn(
-          'truncate text-sm leading-5',
-          isEnabled ? 'font-medium text-neutral-100' : 'text-neutral-500',
+          'truncate text-sm leading-5 font-medium transition-colors',
+          isEnabled ? 'text-neutral-50' : 'text-neutral-500 group-hover:text-neutral-300',
         )}>
           {source.name}
         </span>
 
         <span className={cn(
           'text-xs leading-4 tabular-nums',
-          isEnabled ? 'text-neutral-400' : 'text-neutral-600',
+          isEnabled ? 'text-neutral-400' : 'text-neutral-500',
         )}>
           {countFormatter.format(source.articleCount)} cikk
         </span>
@@ -44,7 +45,7 @@ export function SourceToggle({ source, isEnabled, onToggle }: SourceToggleProps)
           <Check strokeWidth={3} className="size-3.5" />
         </span>
       ) : (
-        <span className="size-5 shrink-0 rounded-full ring-[1.5px] ring-neutral-600 ring-inset" />
+        <span className="size-5 shrink-0 rounded-full ring-[1.5px] ring-neutral-500 ring-inset" />
       )}
     </button>
   )
