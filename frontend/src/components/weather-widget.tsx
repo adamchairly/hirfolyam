@@ -20,7 +20,9 @@ export function WeatherWidget() {
   const condition = current ? getWeatherCondition(current.code, current.isDay) : null
   const rainChance = forecast ? getRainChance(forecast) : null
   const temperature = current ? formatCelsius(current.temperature) : '—°C'
-  const range = today ? `${formatCelsius(today.minimum)} / ${formatCelsius(today.maximum)}` : '— / —'
+  // The chance of rain takes the place of the unit, which the current temperature already shows.
+  const formatLimit = rainChance === null ? formatCelsius : formatTemperature
+  const range = today ? `${formatLimit(today.minimum)} / ${formatLimit(today.maximum)}` : '— / —'
   const status = hasError ? 'Az időjárás most nem elérhető.' : 'Időjárás betöltése…'
   const rain = rainChance === null ? '' : ` A következő ${rainAlertHours} órában ${rainChance}% eséllyel esik.`
   const description = current && today
@@ -39,7 +41,7 @@ export function WeatherWidget() {
       {/* On mobile the range drops below, so the widget fits beside the two-row date and rates. */}
       <span className="grid grid-cols-[auto_auto] items-baseline gap-x-2 whitespace-nowrap sm:flex" aria-hidden="true">
         <span className="text-sm font-semibold tabular-nums text-neutral-50">{temperature}</span>
-        <span className="max-w-28 truncate text-xs font-semibold text-neutral-300 transition-colors group-hover:text-neutral-50">
+        <span className="max-w-40 truncate text-xs font-semibold text-neutral-300 transition-colors group-hover:text-neutral-50">
           {place.name}
         </span>
         <span className="col-span-2 flex items-center gap-2 text-xs leading-4 tabular-nums text-neutral-400">

@@ -23,10 +23,11 @@ export function SiteTopBar() {
   const nameday = useNameday(isoDateFormatter.format(today))
 
   return (
-    <div className="overflow-x-auto bg-neutral-950 text-neutral-50 [scrollbar-width:thin]">
-      {/* Mobile: date above the rates on the left, weather centred across both rows on the right. */}
-      <div className="mx-auto grid max-w-7xl grid-cols-[auto_auto] items-center justify-between gap-x-3 gap-y-1 px-4 py-1.5 text-xs leading-4 sm:flex sm:min-h-9 sm:min-w-max sm:gap-x-4 sm:px-6">
-        <p className="whitespace-nowrap text-neutral-400">
+    <div className="overflow-hidden bg-neutral-950 text-neutral-50">
+      {/* Mobile: date above the rates on the left, weather centred across both rows on the right.
+          The weather gets its room first: the rates go on two lines and a long name day is cut before it. */}
+      <div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto] items-center justify-between gap-x-3 gap-y-1 px-4 py-1.5 text-xs leading-4 sm:flex sm:min-h-9 sm:gap-x-4 sm:px-6">
+        <p className="min-w-0 truncate text-neutral-400">
           <time dateTime={today.toISOString()}>
             {dateFormatter.format(today).replaceAll('. ', '.').replace(',', '')}
           </time>
@@ -34,7 +35,7 @@ export function SiteTopBar() {
         </p>
 
         <div className="contents sm:flex sm:shrink-0 sm:items-center sm:gap-5">
-          <div className="max-sm:row-start-2">
+          <div className="max-sm:row-start-2 max-sm:justify-self-start">
             <ExchangeRatesWidget />
           </div>
 

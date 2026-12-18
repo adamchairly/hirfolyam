@@ -71,19 +71,19 @@ export function ExchangeRatesWidget() {
       to="/rates"
       aria-label={`${description} ${rates ? `${comparison} ` : ''}Árfolyamgrafikonok.`}
       aria-busy={isLoading}
-      className="flex min-h-6 shrink-0 items-center gap-3 rounded-sm text-xs transition-opacity hover:opacity-80"
+      className="flex min-h-6 shrink-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-sm text-xs transition-opacity hover:opacity-80"
     >
       <span className={cn('flex items-center gap-1.5 whitespace-nowrap', eurMovement.className)} aria-hidden="true">
         EUR
         <span className="font-semibold tabular-nums">{eur}</span>
-        Ft
+        <span className="max-sm:hidden">Ft</span>
         {eurMovement.icon && <eurMovement.icon strokeWidth={2.5} className="-ml-0.5 size-3.5" />}
       </span>
 
       <span className={cn('flex items-center gap-1.5 whitespace-nowrap', usdMovement.className)} aria-hidden="true">
         USD
         <span className="font-semibold tabular-nums">{usd}</span>
-        Ft
+        <span className="max-sm:hidden">Ft</span>
         {usdMovement.icon && <usdMovement.icon strokeWidth={2.5} className="-ml-0.5 size-3.5" />}
       </span>
     </Link>
