@@ -6,14 +6,14 @@ interface CachedRequestOptions<TArgs extends unknown[], TValue, TCache> {
 }
 
 // Answers from memory or local storage while the stored answer is usable,
-// and shares one request between the callers that ask at the same time.
+// and shares one request between the callers that ask the same thing at the same time.
 export function createCachedRequest<TArgs extends unknown[], TValue, TCache>({
   storageKey,
   readCache,
   fetchValue,
 }: CachedRequestOptions<TArgs, TValue, TCache>) {
   let cache: TCache | null = null
-  let pendingRequest: Promise<TValue> | null = null
+  const pendingRequests = new Map<string, Promise<TValue>>()
 
   function getCachedValue(...args: TArgs): TValue | null {
     try {
@@ -54,10 +54,14 @@ export function createCachedRequest<TArgs extends unknown[], TValue, TCache>({
       return cachedValue
     }
 
+    const key = JSON.stringify(args)
+    let pendingRequest = pendingRequests.get(key)
+
     if (!pendingRequest) {
       pendingRequest = fetchAndStore(...args).finally(() => {
-        pendingRequest = null
+        pendingRequests.delete(key)
       })
+      pendingRequests.set(key, pendingRequest)
     }
 
     return pendingRequest

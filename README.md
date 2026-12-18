@@ -14,7 +14,8 @@ hírfolyam is a Hungarian news aggregator that currently collects the RSS feeds 
 - **Sources**: choose which news sources and articles are shown.
 - **Bookmark articles**: bookmark articles to read later.
 - **List and grid views**: switchable layout for articles.
-- **Weather and exchange rates**: current Budapest weather, EUR and USD rates.
+- **Weather**: current conditions, a 24-hour forecast and a 10-day forecast for Budapest or your own location.
+- **Exchange rates**: EUR, USD, RSD and RON rates with history charts.
 - **RSS feed**: public feed available at /api/rss containing the latest articles from all the sources.
 
 ## License

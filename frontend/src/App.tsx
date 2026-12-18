@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 
 import { ScrollReset } from '@/components/scroll-reset'
@@ -13,6 +14,13 @@ import { RatesPage } from '@/pages/rates-page'
 import { SavedPage } from '@/pages/saved-page'
 import { SearchPage } from '@/pages/search-page'
 import { SourcesPage } from '@/pages/sources-page'
+
+// Loads only when opened. The header widget stays in the main bundle.
+const WeatherPage = lazy(async () => {
+  const { WeatherPage: Page } = await import('@/pages/weather-page')
+
+  return { default: Page }
+})
 
 export default function App() {
   const { lastUpdatedAt } = useSourceSelection()
@@ -33,6 +41,7 @@ export default function App() {
             <Route path="/sources" element={<SourcesPage />} />
             <Route path="/saved" element={<SavedPage />} />
             <Route path="/rates" element={<RatesPage />} />
+            <Route path="/weather" element={<Suspense><WeatherPage /></Suspense>} />
             <Route path="/soruces" element={<Navigate to="/sources" replace />} />
             <Route path="/search" element={<SearchPage />} />
             <Route path="/topics/:id" element={<HotTopicPage />} />
