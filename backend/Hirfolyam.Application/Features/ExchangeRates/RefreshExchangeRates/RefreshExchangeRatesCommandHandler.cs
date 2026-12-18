@@ -46,10 +46,12 @@ internal sealed class RefreshExchangeRatesCommandHandler(
         {
             if (storedRates.TryGetValue(rate.Date, out var stored))
             {
-                if (stored.Huf != rate.Huf || stored.Usd != rate.Usd)
+                if (stored.Huf != rate.Huf || stored.Usd != rate.Usd || stored.Ron != rate.Ron || stored.Rsd != rate.Rsd)
                 {
                     stored.Huf = rate.Huf;
                     stored.Usd = rate.Usd;
+                    stored.Ron = rate.Ron;
+                    stored.Rsd = rate.Rsd;
                     stored.UpdatedAt = now;
                     changed++;
                 }
@@ -62,6 +64,8 @@ internal sealed class RefreshExchangeRatesCommandHandler(
                 Date = rate.Date,
                 Huf = rate.Huf,
                 Usd = rate.Usd,
+                Ron = rate.Ron,
+                Rsd = rate.Rsd,
                 UpdatedAt = now
             };
 

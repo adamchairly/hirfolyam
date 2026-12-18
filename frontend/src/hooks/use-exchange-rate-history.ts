@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 
 import { getExchangeRateHistory } from '@/lib/exchange-rates'
-import type { DailyExchangeRate } from '@/types/exchange-rate'
+import type { HistoricalExchangeRate } from '@/types/exchange-rate'
 
 export function useExchangeRateHistory() {
-  const [rates, setRates] = useState<DailyExchangeRate[] | null>(null)
+  const [rates, setRates] = useState<HistoricalExchangeRate[] | null>(null)
   const [hasError, setHasError] = useState(false)
   const [attempt, setAttempt] = useState(0)
 

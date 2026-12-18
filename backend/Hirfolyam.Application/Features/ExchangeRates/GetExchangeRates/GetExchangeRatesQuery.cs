@@ -1,3 +1,4 @@
+using Hirfolyam.Domain.Entities;
 using MediatR;
 
 namespace Hirfolyam.Application.Features;
@@ -12,7 +13,7 @@ public sealed class GetExchangeRatesResponse
     public ExchangeRateResponse? Previous { get; init; }
 }
 
-// The forint value of one euro and one dollar
+// The forint value of one euro, dollar, leu and dinar
 public sealed class ExchangeRateResponse
 {
     public DateOnly Date { get; init; }
@@ -21,13 +22,19 @@ public sealed class ExchangeRateResponse
 
     public decimal Usd { get; init; }
 
-    internal static ExchangeRateResponse From(DateOnly date, decimal huf, decimal usd)
+    public decimal Ron { get; init; }
+
+    public decimal Rsd { get; init; }
+
+    internal static ExchangeRateResponse From(ExchangeRate rate)
     {
         return new ExchangeRateResponse
         {
-            Date = date,
-            Eur = huf,
-            Usd = Math.Round(huf / usd, 4)
+            Date = rate.Date,
+            Eur = rate.Huf,
+            Usd = Math.Round(rate.Huf / rate.Usd, 4),
+            Ron = Math.Round(rate.Huf / rate.Ron, 4),
+            Rsd = Math.Round(rate.Huf / rate.Rsd, 4)
         };
     }
 }

@@ -13,16 +13,8 @@ internal sealed class GetExchangeRatesQueryHandler(IApplicationDbContext context
             .AsNoTracking()
             .OrderByDescending(rate => rate.Date)
             .Take(2)
-            .Select(rate => new
-            {
-                rate.Date,
-                rate.Huf,
-                rate.Usd
-            })
             .ToListAsync(cancellationToken);
-        var responses = rates
-            .Select(rate => ExchangeRateResponse.From(rate.Date, rate.Huf, rate.Usd))
-            .ToList();
+        var responses = rates.Select(ExchangeRateResponse.From).ToList();
 
         return new GetExchangeRatesResponse
         {

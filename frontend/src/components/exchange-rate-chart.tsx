@@ -13,6 +13,8 @@ export interface ExchangeRatePoint {
 interface ExchangeRateChartProps {
   label: string
   points: ExchangeRatePoint[]
+  // A currency worth only a few forints needs more decimals to show its moves.
+  fractionDigits?: number
 }
 
 // The chart draws on a canvas, so the colors are given as values. They follow the card's neutral-900 surface.
@@ -31,11 +33,6 @@ const dateAxisHeight = 24
 const dateLabelGap = 8
 const dayInMilliseconds = 24 * 60 * 60 * 1000
 
-const rateFormatter = new Intl.NumberFormat('hu-HU', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-})
-
 const percentageFormatter = new Intl.NumberFormat('hu-HU', {
   style: 'percent',
   minimumFractionDigits: 2,
@@ -51,10 +48,21 @@ const dateFormatter = new Intl.DateTimeFormat('hu-HU', {
 const dayFormatter = new Intl.DateTimeFormat('hu-HU', { month: 'short', day: 'numeric' })
 const monthFormatter = new Intl.DateTimeFormat('hu-HU', { month: 'short' })
 
-const tickFormatters = [0, 1, 2].map((digits) => new Intl.NumberFormat('hu-HU', {
-  minimumFractionDigits: digits,
-  maximumFractionDigits: digits,
-}))
+const numberFormatters = new Map<number, Intl.NumberFormat>()
+
+function getNumberFormatter(fractionDigits: number): Intl.NumberFormat {
+  let formatter = numberFormatters.get(fractionDigits)
+
+  if (!formatter) {
+    formatter = new Intl.NumberFormat('hu-HU', {
+      minimumFractionDigits: fractionDigits,
+      maximumFractionDigits: fractionDigits,
+    })
+    numberFormatters.set(fractionDigits, formatter)
+  }
+
+  return formatter
+}
 
 interface DateTick {
   index: number
@@ -149,8 +157,10 @@ function drawDateAxis(chart: uPlot, plan: DateAxisPlan) {
   ctx.restore()
 }
 
+// As many decimals as the step between two ticks has, so steps such as 2,5 or 0,0005 keep their own labels.
 function formatRateTicks(_chart: uPlot, splits: number[], _axisIndex: number, _space: number, increment: number) {
-  const formatter = tickFormatters[increment >= 1 ? 0 : increment >= 0.1 ? 1 : 2]
+  const [, decimals = ''] = String(Number(increment.toFixed(6))).split('.')
+  const formatter = getNumberFormatter(decimals.length)
 
   return splits.map((split) => formatter.format(split))
 }
@@ -240,7 +250,7 @@ function getMovement(change: number) {
   return { className: 'text-neutral-400', icon: null, sign: '' }
 }
 
-export function ExchangeRateChart({ label, points }: ExchangeRateChartProps) {
+export function ExchangeRateChart({ label, points, fractionDigits = 2 }: ExchangeRateChartProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const chartRef = useRef<uPlot | null>(null)
   const dateAxisPlanRef = useRef<DateAxisPlan>({ ticks: [], steps: [1] })
@@ -282,6 +292,7 @@ export function ExchangeRateChart({ label, points }: ExchangeRateChartProps) {
     chartRef.current?.setData(data)
   }, [data, dateAxisPlan])
 
+  const rateFormatter = getNumberFormatter(fractionDigits)
   const first = points[0]
   const latest = points[points.length - 1]
   const shown = hoveredIndex !== null && hoveredIndex < points.length ? points[hoveredIndex] : latest

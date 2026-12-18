@@ -23,16 +23,20 @@ public sealed class RefreshExchangeRatesCommandHandlerTests
     [Test]
     public async Task TheFirstRefreshFillsFiveYears()
     {
-        var reader = new StubReader(Rate("2021-12-16", 363.78m, 1.1314m), Rate("2026-12-15", 368.45m, 1.0733m));
+        var reader = new StubReader(
+            Rate("2021-12-16", 363.78m, 1.1314m, 4.9495m, 117.5734m),
+            Rate("2026-12-15", 368.45m, 1.0733m, 5.3463m, 117.7693m));
 
         await HandleAsync(reader);
 
         Assert.That(reader.From, Is.EqualTo(new DateOnly(2021, 12, 16)));
-        Assert.That((await ReadRatesAsync()).Select(rate => (rate.Date, rate.Huf, rate.Usd, rate.UpdatedAt)), Is.EqualTo(new[]
-        {
-            (new DateOnly(2021, 12, 16), 363.78m, 1.1314m, Now),
-            (new DateOnly(2026, 12, 15), 368.45m, 1.0733m, Now)
-        }));
+        Assert.That(
+            (await ReadRatesAsync()).Select(rate => (rate.Date, rate.Huf, rate.Usd, rate.Ron, rate.Rsd, rate.UpdatedAt)),
+            Is.EqualTo(new[]
+            {
+                (new DateOnly(2021, 12, 16), 363.78m, 1.1314m, 4.9495m, 117.5734m, Now),
+                (new DateOnly(2026, 12, 15), 368.45m, 1.0733m, 5.3463m, 117.7693m, Now)
+            }));
     }
 
     [Test]
@@ -56,6 +60,22 @@ public sealed class RefreshExchangeRatesCommandHandlerTests
             (new DateOnly(2026, 12, 11), 368.43m, Earlier),
             (new DateOnly(2026, 12, 14), 368.2m, Now),
             (new DateOnly(2026, 12, 15), 368.45m, Now)
+        }));
+    }
+
+    [Test]
+    public async Task AChangeOfTheLeuOrTheDinarRateUpdatesTheDay()
+    {
+        await SeedAsync(Stored("2026-12-11", 368.43m, 1.082m), Stored("2026-12-14", 368.15m, 1.0754m));
+
+        await HandleAsync(new StubReader(
+            Rate("2026-12-11", 368.43m, 1.082m, ron: 5.35m),
+            Rate("2026-12-14", 368.15m, 1.0754m, rsd: 117.8m)));
+
+        Assert.That((await ReadRatesAsync()).Select(rate => (rate.Ron, rate.Rsd, rate.UpdatedAt)), Is.EqualTo(new[]
+        {
+            (5.35m, 117.7693m, Now),
+            (5.3463m, 117.8m, Now)
         }));
     }
 
@@ -110,18 +130,20 @@ public sealed class RefreshExchangeRatesCommandHandlerTests
         return await context.ExchangeRates.OrderBy(rate => rate.Date).ToListAsync();
     }
 
-    private static DailyExchangeRate Rate(string date, decimal huf, decimal usd)
+    private static DailyExchangeRate Rate(string date, decimal huf, decimal usd, decimal ron = 5.3463m, decimal rsd = 117.7693m)
     {
-        return new DailyExchangeRate(DateOnly.Parse(date), huf, usd);
+        return new DailyExchangeRate(DateOnly.Parse(date), huf, usd, ron, rsd);
     }
 
-    private static ExchangeRate Stored(string date, decimal huf, decimal usd)
+    private static ExchangeRate Stored(string date, decimal huf, decimal usd, decimal ron = 5.3463m, decimal rsd = 117.7693m)
     {
         return new ExchangeRate
         {
             Date = DateOnly.Parse(date),
             Huf = huf,
             Usd = usd,
+            Ron = ron,
+            Rsd = rsd,
             UpdatedAt = Earlier
         };
     }

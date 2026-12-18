@@ -4,7 +4,7 @@ import type { ExchangeRatePoint } from '@/components/exchange-rate-chart'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useExchangeRateHistory } from '@/hooks/use-exchange-rate-history'
-import type { DailyExchangeRate } from '@/types/exchange-rate'
+import type { HistoricalExchangeRate } from '@/types/exchange-rate'
 
 // The chart library loads only on this page.
 const ExchangeRateChart = lazy(async () => {
@@ -28,13 +28,29 @@ const ranges: ChartRange[] = [
   { label: '5 év', months: 60 },
 ]
 
+interface ChartCurrency {
+  key: Exclude<keyof HistoricalExchangeRate, 'date'>
+  label: string
+  fractionDigits?: number
+}
+
+const currencies: ChartCurrency[] = [
+  { key: 'eur', label: 'EUR/HUF' },
+  { key: 'usd', label: 'USD/HUF' },
+  { key: 'rsd', label: 'RSD/HUF', fractionDigits: 4 },
+  { key: 'ron', label: 'RON/HUF' },
+]
+
 const defaultRange = ranges[1]
 // min-w-0 lets a grid cell shrink below the width of the drawn chart, so the chart follows the page width.
 const cardClassName = 'min-w-0 rounded-md bg-neutral-900 p-4 sm:p-6'
 const ecbUrl = 'https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html'
+// The ECB has no dinar rate, so RSD/HUF divides the ECB forint rate by the euro rate of the National Bank of Serbia.
+const nbsUrl = 'https://webappcenter.nbs.rs/ExchangeRateWebApp/ExchangeRate/CurrentMiddleRate'
+const sourceLinkClassName = 'transition-colors hover:text-neutral-300'
 
 // Starts with the rate in effect on the first day, so a range opening on a weekend still has its starting rate.
-function getRangeRates(rates: DailyExchangeRate[], range: ChartRange): DailyExchangeRate[] {
+function getRangeRates(rates: HistoricalExchangeRate[], range: ChartRange): HistoricalExchangeRate[] {
   if (range.days !== undefined || rates.length === 0) {
     return rates.slice(-(range.days ?? 0))
   }
@@ -49,7 +65,7 @@ function getRangeRates(rates: DailyExchangeRate[], range: ChartRange): DailyExch
   return rates.slice(Math.max(startIndex, 0))
 }
 
-function toPoints(rates: DailyExchangeRate[], currency: 'eur' | 'usd'): ExchangeRatePoint[] {
+function toPoints(rates: HistoricalExchangeRate[], currency: ChartCurrency['key']): ExchangeRatePoint[] {
   return rates.map((rate) => ({ date: rate.date, rate: rate[currency] }))
 }
 
@@ -57,8 +73,10 @@ export function RatesPage() {
   const { rates, hasError, retry } = useExchangeRateHistory()
   const [range, setRange] = useState(defaultRange)
   const rangeRates = useMemo(() => (rates ? getRangeRates(rates, range) : []), [rates, range])
-  const eurPoints = useMemo(() => toPoints(rangeRates, 'eur'), [rangeRates])
-  const usdPoints = useMemo(() => toPoints(rangeRates, 'usd'), [rangeRates])
+  const charts = useMemo(
+    () => currencies.map((currency) => ({ ...currency, points: toPoints(rangeRates, currency.key) })),
+    [rangeRates],
+  )
 
   useEffect(() => {
     document.title = 'Árfolyamok | hírfolyam'
@@ -97,12 +115,11 @@ export function RatesPage() {
         {rangeRates.length > 0 && (
           <Suspense fallback={<ChartsSkeleton />}>
             <div className="grid gap-4 lg:grid-cols-2">
-              <section className={cardClassName}>
-                <ExchangeRateChart label="EUR/HUF" points={eurPoints} />
-              </section>
-              <section className={cardClassName}>
-                <ExchangeRateChart label="USD/HUF" points={usdPoints} />
-              </section>
+              {charts.map((chart) => (
+                <section key={chart.key} className={cardClassName}>
+                  <ExchangeRateChart label={chart.label} points={chart.points} fractionDigits={chart.fractionDigits} />
+                </section>
+              ))}
             </div>
           </Suspense>
         )}
@@ -124,13 +141,15 @@ export function RatesPage() {
       </div>
 
       <p className="mt-6 text-center text-[11px] text-neutral-500">
-        <a
-          href={ecbUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="transition-colors hover:text-neutral-300"
-        >
-          Forrás: Európai Központi Bank
+        Forrás:
+        {' '}
+        <a href={ecbUrl} target="_blank" rel="noopener noreferrer" className={sourceLinkClassName}>
+          Európai Központi Bank
+        </a>
+        ,
+        {' '}
+        <a href={nbsUrl} target="_blank" rel="noopener noreferrer" className={sourceLinkClassName}>
+          Szerb Nemzeti Bank
         </a>
       </p>
     </>
@@ -141,8 +160,8 @@ function ChartsSkeleton() {
   return (
     <div role="status" className="grid gap-4 lg:grid-cols-2">
       <span className="sr-only">Árfolyamok betöltése…</span>
-      {[0, 1].map((index) => (
-        <div key={index} aria-hidden="true" className={cardClassName}>
+      {currencies.map(({ key }) => (
+        <div key={key} aria-hidden="true" className={cardClassName}>
           <Skeleton className="h-4 w-16" />
           <Skeleton className="mt-2 h-8 w-40" />
           <Skeleton className="mt-4 h-[240px] w-full" />

@@ -21,7 +21,7 @@ public sealed class GetExchangeRatesQueryHandlerTests
     {
         await SeedAsync(
             Stored("2026-12-11", 368.43m, 1.082m),
-            Stored("2026-12-15", 368.45m, 1.0733m),
+            Stored("2026-12-15", 368.45m, 1.0733m, 5.3463m, 117.7693m),
             Stored("2026-12-14", 368.15m, 1.0754m));
 
         var result = await HandleAsync();
@@ -29,6 +29,8 @@ public sealed class GetExchangeRatesQueryHandlerTests
         Assert.That(result.Current!.Date, Is.EqualTo(new DateOnly(2026, 12, 15)));
         Assert.That(result.Current.Eur, Is.EqualTo(368.45m));
         Assert.That(result.Current.Usd, Is.EqualTo(343.2871m));
+        Assert.That(result.Current.Ron, Is.EqualTo(68.9168m));
+        Assert.That(result.Current.Rsd, Is.EqualTo(3.1286m));
         Assert.That(result.Previous!.Date, Is.EqualTo(new DateOnly(2026, 12, 14)));
         Assert.That(result.Previous.Eur, Is.EqualTo(368.15m));
         Assert.That(result.Previous.Usd, Is.EqualTo(342.3377m));
@@ -106,13 +108,15 @@ public sealed class GetExchangeRatesQueryHandlerTests
         await context.SaveChangesAsync();
     }
 
-    private static ExchangeRate Stored(string date, decimal huf, decimal usd)
+    private static ExchangeRate Stored(string date, decimal huf, decimal usd, decimal ron = 5.3463m, decimal rsd = 117.7693m)
     {
         return new ExchangeRate
         {
             Date = DateOnly.Parse(date),
             Huf = huf,
             Usd = usd,
+            Ron = ron,
+            Rsd = rsd,
             UpdatedAt = Now
         };
     }

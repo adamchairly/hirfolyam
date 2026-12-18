@@ -11,5 +11,7 @@ public sealed class ExchangeRateConfiguration : IEntityTypeConfiguration<Exchang
         builder.HasKey(rate => rate.Date);
         builder.Property(rate => rate.Huf).HasPrecision(18, 6);
         builder.Property(rate => rate.Usd).HasPrecision(18, 6);
+        builder.Property(rate => rate.Ron).HasPrecision(18, 6);
+        builder.Property(rate => rate.Rsd).HasPrecision(18, 6);
     }
 }

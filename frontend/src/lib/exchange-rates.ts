@@ -1,6 +1,6 @@
 import { getExchangeRateHistory as requestHistory, getExchangeRates as requestExchangeRates } from '@/lib/api'
 import { createCachedRequest } from '@/lib/cached-request'
-import type { DailyExchangeRate, ExchangeRatesResponse } from '@/types/exchange-rate'
+import type { DailyExchangeRate, ExchangeRatesResponse, HistoricalExchangeRate } from '@/types/exchange-rate'
 
 export interface ExchangeRates extends DailyExchangeRate {
   previous: DailyExchangeRate | null
@@ -27,6 +27,16 @@ function isDailyRate(value: unknown): value is DailyExchangeRate {
   const { date, eur, usd } = value as Partial<DailyExchangeRate>
 
   return typeof date === 'string' && datePattern.test(date) && isPositive(eur) && isPositive(usd)
+}
+
+function isHistoricalRate(value: unknown): value is HistoricalExchangeRate {
+  if (!isDailyRate(value)) {
+    return false
+  }
+
+  const { ron, rsd } = value as Partial<HistoricalExchangeRate>
+
+  return isPositive(ron) && isPositive(rsd)
 }
 
 function parseExchangeRates(response: ExchangeRatesResponse): ExchangeRates {
@@ -76,10 +86,10 @@ export const getExchangeRates = createCachedRequest<[], ExchangeRates, ExchangeR
   fetchValue: fetchExchangeRates,
 })
 
-let historyRequest: { promise: Promise<DailyExchangeRate[]>, fetchedAt: number } | null = null
+let historyRequest: { promise: Promise<HistoricalExchangeRate[]>, fetchedAt: number } | null = null
 
 // Loaded only for the charts, then kept in memory, oldest first.
-export function getExchangeRateHistory(): Promise<DailyExchangeRate[]> {
+export function getExchangeRateHistory(): Promise<HistoricalExchangeRate[]> {
   if (historyRequest && Date.now() - historyRequest.fetchedAt < cacheDuration) {
     return historyRequest.promise
   }
@@ -90,7 +100,7 @@ export function getExchangeRateHistory(): Promise<DailyExchangeRate[]> {
     }
 
     return response.items
-      .filter(isDailyRate)
+      .filter(isHistoricalRate)
       .toSorted((first, second) => first.date.localeCompare(second.date))
   })
 

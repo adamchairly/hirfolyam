@@ -22,19 +22,11 @@ internal sealed class GetExchangeRateHistoryQueryHandler(
             .AsNoTracking()
             .Where(rate => rate.Date >= from)
             .OrderBy(rate => rate.Date)
-            .Select(rate => new
-            {
-                rate.Date,
-                rate.Huf,
-                rate.Usd
-            })
             .ToListAsync(cancellationToken);
 
         return new GetExchangeRateHistoryResponse
         {
-            Items = rates
-                .Select(rate => ExchangeRateResponse.From(rate.Date, rate.Huf, rate.Usd))
-                .ToList()
+            Items = rates.Select(ExchangeRateResponse.From).ToList()
         };
     }
 }
