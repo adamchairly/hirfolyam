@@ -8,7 +8,6 @@ import { EmptyMessage, ErrorMessage } from '@/components/messages'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useExchangeRateHistory } from '@/hooks/use-exchange-rate-history'
 import { panelClassName } from '@/lib/panel'
-import { cn } from '@/lib/utils'
 import type { HistoricalExchangeRate } from '@/types/exchange-rate'
 
 // The chart library loads only on this page.
@@ -115,7 +114,7 @@ export function RatesPage() {
       </h1>
 
       {/* On the left, above the tiles it changes. Across the whole width on phones, so it is easy to tap. */}
-      <div className="flex pt-6">
+      <div className="flex">
         <ControlTrack label="Időszak" className="grid w-full grid-cols-5 sm:inline-flex sm:w-auto">
           {ranges.map((option) => (
             <ControlButton
@@ -132,7 +131,7 @@ export function RatesPage() {
       </div>
 
       {/* The tabs and their chart share one panel, so they read as one. */}
-      <div className={cn('mt-4', panelClassName)}>
+      <div className={panelClassName}>
         {rangeRates.length > 0 && (
           <>
             <CurrencyTiles tiles={tiles} selectedKey={currency.key} onSelect={selectCurrency} />
@@ -157,7 +156,7 @@ export function RatesPage() {
         {!rates && hasError && <ErrorMessage onRetry={retry}>Az árfolyamok most nem elérhetők.</ErrorMessage>}
       </div>
 
-      <p className="mt-6 text-center text-xs leading-5 text-neutral-400">
+      <p className="text-center text-xs leading-5 text-neutral-400">
         Forrás:
         {' '}
         <a href={ecbUrl} target="_blank" rel="noopener noreferrer" className={sourceLinkClassName}>

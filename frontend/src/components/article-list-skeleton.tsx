@@ -1,6 +1,6 @@
 import { Skeleton } from '@/components/ui/skeleton'
 import { useArticleLayout } from '@/hooks/use-article-layout'
-import type { ArticleLayout } from '@/lib/article-layout'
+import { articleListClassNames, type ArticleLayout } from '@/lib/article-layout'
 
 // The layout overrides the one chosen by the reader.
 export function ArticleListSkeleton({ layout: fixedLayout }: { layout?: ArticleLayout }) {
@@ -12,7 +12,7 @@ export function ArticleListSkeleton({ layout: fixedLayout }: { layout?: ArticleL
       <span className="sr-only">Cikkek betöltése…</span>
 
       {layout === 'grid' ? (
-        <div aria-hidden="true" className="grid grid-cols-2 gap-x-4 gap-y-8 py-8 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-3">
+        <div aria-hidden="true" className={articleListClassNames.grid}>
           {[0, 1, 2, 3, 4, 5].map((index) => (
             <div key={index} className="space-y-3">
               <Skeleton className="aspect-[3/2] w-full rounded-none" />
@@ -23,9 +23,9 @@ export function ArticleListSkeleton({ layout: fixedLayout }: { layout?: ArticleL
           ))}
         </div>
       ) : (
-        <div aria-hidden="true">
+        <div aria-hidden="true" className={articleListClassNames.list}>
           {[0, 1, 2].map((index) => (
-            <div key={index} className="flex flex-col gap-5 py-7 sm:flex-row sm:gap-7 sm:py-8">
+            <div key={index} className="flex flex-col gap-5 sm:flex-row sm:gap-7">
               <Skeleton className="aspect-[3/2] w-full shrink-0 self-start rounded-none sm:w-64 md:w-80" />
               <div className="flex-1 space-y-3">
                 <Skeleton className="h-7 w-full" />

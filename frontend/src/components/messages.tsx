@@ -11,7 +11,7 @@ interface ErrorMessageProps {
 // Stands in place of the content that could not be loaded.
 export function ErrorMessage({ onRetry, children }: ErrorMessageProps) {
   return (
-    <div className="space-y-4 py-12 text-center">
+    <div className="space-y-4 text-center">
       <p role="alert" className="text-neutral-300">{children}</p>
       {onRetry && <Button variant="outline" onClick={onRetry}>Újrapróbálom</Button>}
     </div>
@@ -26,7 +26,7 @@ interface EmptyMessageProps {
 // Stands in place of a list with nothing in it.
 export function EmptyMessage({ title, children }: EmptyMessageProps) {
   return (
-    <div role="status" className="space-y-2 py-12 text-center">
+    <div role="status" className="space-y-2 text-center">
       {title && <h2 className="type-title text-neutral-50">{title}</h2>}
       <p className="text-neutral-400">{children}</p>
     </div>

@@ -46,7 +46,7 @@ function HotTopicList() {
     : periods.find((option) => option.value === period)?.emptyMessage
 
   return (
-    <section aria-label="AI-összefoglaló" className="mt-5">
+    <section aria-label="AI-összefoglaló">
       <HotTopicPeriodSwitch period={period} onChange={setPeriod} />
 
       {/* The previous topics stay dimmed until the selected period arrives. */}

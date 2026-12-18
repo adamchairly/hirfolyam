@@ -209,8 +209,6 @@ function HourlyTimeline({ hours }: { hours: HourlyForecast[] }) {
 
 // The hours after the current one, which is shown above.
 const sectionTitle = `${forecastHours - 1} órás előrejelzés`
-// The same space as between the parts of the page, so the hours read as a part of their own.
-const shortTermClassName = 'mt-10'
 const contentClassName = 'flex flex-col gap-4 sm:flex-row sm:gap-8'
 
 // Sits under the current weather, as a part of its own.
@@ -221,7 +219,7 @@ export function ShortTermForecast({ forecast }: { forecast: Forecast }) {
   const hours = forecast.hours.slice(1)
 
   return (
-    <section aria-labelledby={titleId} className={shortTermClassName}>
+    <section aria-labelledby={titleId}>
       <h3 id={titleId} className="type-title mb-4 text-neutral-50">{sectionTitle}</h3>
 
       <div className={contentClassName}>
@@ -234,7 +232,7 @@ export function ShortTermForecast({ forecast }: { forecast: Forecast }) {
 
 export function ShortTermForecastSkeleton() {
   return (
-    <div className={shortTermClassName}>
+    <div>
       <p className="type-title mb-4 text-neutral-50">{sectionTitle}</p>
 
       <div className={contentClassName}>

@@ -9,7 +9,6 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useSourceSelection } from '@/hooks/use-source-selection'
 import { categories } from '@/lib/categories'
 import { panelClassName } from '@/lib/panel'
-import { cn } from '@/lib/utils'
 
 const nameCollator = new Intl.Collator('hu-HU')
 // Space alone keeps the categories apart. The margin takes back the padding of the first and the last row,
@@ -88,7 +87,7 @@ export function SourcesPage() {
       />
 
       {isLoading && (
-        <div aria-busy="true" className={cn('mt-4', panelClassName)}>
+        <div aria-busy="true" className={panelClassName}>
           <p role="status" className="sr-only">Források betöltése…</p>
           <ul aria-hidden="true" className={listClassName}>
             {categories.map((category) => (
@@ -109,7 +108,7 @@ export function SourcesPage() {
       )}
 
       {isReady && (
-        <div className={cn('mt-4', panelClassName)}>
+        <div className={panelClassName}>
           <ul className={listClassName}>
             {sections.map(({ category, isEnabled, sources: sectionSources }) => (
               <CategorySettings

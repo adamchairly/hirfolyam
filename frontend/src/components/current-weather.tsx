@@ -19,7 +19,9 @@ import type { PlaceSelection, WeatherPlace } from '@/lib/weather-place'
 
 // The shared layout of the conditions and their placeholder. The details go under the temperature,
 // three to a row on phones and five in a row from there, and beside it on wide screens.
-const conditionsClassName = 'mt-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-8'
+const conditionsClassName = 'flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-8'
+// Between the conditions and the hours, so the hours read as a part of their own.
+const partsClassName = 'space-y-10'
 const detailsClassName = 'grid grid-cols-3 gap-x-4 gap-y-3 sm:grid-cols-5 lg:flex lg:gap-x-10'
 
 function Stat({ label, value }: { label: string, value: string }) {
@@ -67,7 +69,7 @@ function ConditionsSkeleton() {
   return (
     <div role="status">
       <span className="sr-only">Időjárás betöltése…</span>
-      <div aria-hidden="true">
+      <div aria-hidden="true" className={partsClassName}>
         <div className={conditionsClassName}>
           <div className="flex items-center gap-3">
             <Skeleton className="size-14 sm:size-16" />
@@ -112,16 +114,18 @@ export function CurrentWeather({ selection, place, forecast, hasError, onRetry }
         )}
       </WeatherPlaceHeader>
 
-      {forecast && (
-        <>
-          <Conditions forecast={forecast} />
-          <ShortTermForecast forecast={forecast} />
-        </>
-      )}
+      <div className="mt-5">
+        {forecast && (
+          <div className={partsClassName}>
+            <Conditions forecast={forecast} />
+            <ShortTermForecast forecast={forecast} />
+          </div>
+        )}
 
-      {!forecast && !hasError && <ConditionsSkeleton />}
+        {!forecast && !hasError && <ConditionsSkeleton />}
 
-      {!forecast && hasError && <ErrorMessage onRetry={onRetry}>Az előrejelzés most nem elérhető.</ErrorMessage>}
+        {!forecast && hasError && <ErrorMessage onRetry={onRetry}>Az előrejelzés most nem elérhető.</ErrorMessage>}
+      </div>
     </section>
   )
 }

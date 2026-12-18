@@ -11,7 +11,7 @@ export function PageHeader({ title, lastUpdatedAt }: PageHeaderProps) {
   const now = useCurrentTime()
 
   return (
-    <header className="space-y-2 py-9 text-center sm:py-12">
+    <header className="space-y-2 text-center">
       <h1 className="type-title">
         {title}
       </h1>

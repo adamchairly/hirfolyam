@@ -97,14 +97,30 @@ Numbers that change or line up with others have `tabular-nums`.
 
 ## Spacing and shape
 
-| What | Classes |
-|---|---|
-| Page width | `mx-auto max-w-5xl px-4 sm:px-6`, header and top bar `max-w-7xl` |
-| Top of a page | `pt-6` |
-| Articles in the list | `py-7 sm:py-8` |
-| Articles in the grid | `grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-3` |
-| Between panels | `space-y-4 sm:space-y-6` |
-| Sections inside a panel | `mt-10`, with `mb-4` under the title |
+### Outer space
+
+The page has one gap, 24px, and only `main` in `App.tsx` sets it (`flex flex-col gap-6 py-6`):
+
+- from the header to the first part of the page,
+- between the parts, such as the toolbar, a panel and the source note,
+- from the last part to the footer. On a page shorter than the window the footer stays at the bottom of the window, so the space above it is larger. That is intended.
+
+**A component has no outer space.** No margin and no padding on its outermost element, unless that element has a background of its own, such as a panel, a button or a chip. Whoever places the parts next to each other sets the space between them, with `gap` or `space-y`. This way a part looks the same on every page, and the first and the last one add nothing to the gap of the page.
+
+- A page returns its parts in a fragment, so they are direct children of `main`. A wrapper that is needed anyway repeats `flex flex-col gap-6`.
+- A part with nothing to show returns `null`. An empty element would still take a gap.
+
+### Inner space
+
+| What | Classes | Set by |
+|---|---|---|
+| Page width | `mx-auto max-w-5xl px-4 sm:px-6`, header and top bar `max-w-7xl` | `App.tsx`, the header and the top bar |
+| Articles in the list | `gap-14 sm:gap-16` | `articleListClassNames` |
+| Articles in the grid | `gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10` | `articleListClassNames` |
+| Edge of a panel | `p-4 sm:p-6` | `panelClassName` |
+| Sections inside a panel | `space-y-10`, with `mb-4` under the title | the panel |
+
+### Shape
 
 | Radius | Size | Used for |
 |---|---|---|
@@ -155,7 +171,7 @@ Look here before writing markup. If a shared component covers the need, use it. 
 
 **Scroller arrows.** Bare icons in `text-neutral-400`, without a background or a shadow. They sit in the padding of the panel, so they neither cover the data nor draw the eye from it.
 
-**Messages.** Short, centered, in the place of the missing content. While loading there is a `Skeleton`, or a spinner with text when more is added to the end of a list.
+**Messages.** Short, centered, in the place of the missing content, at the usual gap from the part above. While loading there is a `Skeleton`, or a spinner with text when more is added to the end of a list.
 
 These looks have one place each, so they are not shared components. If a second place needs one, move it into a component first.
 
@@ -192,4 +208,5 @@ There are no others.
 4. Is every color on the lists above, with the right hover step?
 5. Is it clear what can be clicked without hovering?
 6. Do loading, empty and error states exist, in the right place?
-7. Does it fit at 320px without scrolling the page sideways?
+7. Is it free of outer margin and padding, and is the gap under the header and above the footer still 24px?
+8. Does it fit at 320px without scrolling the page sideways?

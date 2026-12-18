@@ -16,7 +16,7 @@ export function PageToolbar({ title, lastUpdatedAt = null, action, status }: Pag
   const now = useCurrentTime()
 
   return (
-    <header className="flex min-h-8 items-center justify-between gap-4 pt-6">
+    <header className="flex min-h-8 items-center justify-between gap-4">
       <h1 className="sr-only">
         {title}
       </h1>

@@ -32,7 +32,7 @@ export function CategorySettings({
   const previewSources = sources.toSorted((first, second) => second.articleCount - first.articleCount)
 
   return (
-    <li>
+    <li className={cn(isOpen && 'not-last:pb-6')}>
       <div className="flex items-center gap-2 sm:gap-3">
         <button
           type="button"
@@ -66,7 +66,7 @@ export function CategorySettings({
           id={panelId}
           aria-label={category.name}
           // The rows reach past the edge of the panel's content, so their icons line up with the name of the category.
-          className="-mx-2 grid gap-x-2 pt-1 pb-6 sm:grid-cols-2 md:grid-cols-3"
+          className="-mx-2 grid gap-x-2 pt-1 sm:grid-cols-2 md:grid-cols-3"
         >
           {sources.map((source) => (
             <li key={source.key}>

@@ -51,7 +51,7 @@ export function InfiniteScroll({
   }
 
   return (
-    <div ref={sentinelRef} className="flex min-h-24 items-center justify-center py-8">
+    <div ref={sentinelRef} className="flex min-h-5 items-center justify-center">
       {isLoading && (
         <p role="status" className="flex items-center gap-2 text-sm text-neutral-400">
           <LoaderCircle className="size-4 animate-spin" />

@@ -15,7 +15,7 @@ const countFormatter = new Intl.NumberFormat('hu-HU')
 
 function SearchToolbar({ children }: { children: ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-4 pt-6">
+    <div className="flex items-center justify-between gap-4">
       <p role="status" className="text-sm text-neutral-400">
         {children}
       </p>
@@ -42,7 +42,7 @@ function SearchResults({ search }: SearchResultsProps) {
   } = useArticles(undefined, search)
 
   return (
-    <section aria-label="Keresési találatok">
+    <section aria-label="Keresési találatok" className="flex flex-col gap-6">
       <SearchToolbar>
         {isLoading
           ? 'Találatok betöltése…'
@@ -103,10 +103,10 @@ export function SearchPage() {
       ) : !query ? (
         <EmptyMessage>Írj be egy szót vagy kifejezést a kereséshez.</EmptyMessage>
       ) : isPending ? (
-        <div>
+        <>
           <SearchToolbar>Keresés…</SearchToolbar>
           <ArticleListSkeleton />
-        </div>
+        </>
       ) : (
         <SearchResults
           key={debouncedQuery}

@@ -8,6 +8,9 @@ import { EmptyMessage, ErrorMessage } from '@/components/messages'
 import { NewArticlesButton } from '@/components/new-articles-button'
 import { useArticles } from '@/hooks/use-articles'
 
+// The gap of the page, kept above the list when the page scrolls back to it.
+const feedOffset = 24
+
 interface ArticleFeedProps {
   category?: string
   label: string
@@ -31,7 +34,7 @@ export function ArticleFeed({ category, label, emptyMessage }: ArticleFeedProps)
   function handleShowNewArticles() {
     // Scrolling up brings the header back, so the list is measured from below it.
     const headerHeight = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--site-header-height')) || 0
-    const feedTop = (feedRef.current?.getBoundingClientRect().top ?? 0) - headerHeight
+    const feedTop = (feedRef.current?.getBoundingClientRect().top ?? 0) - headerHeight - feedOffset
 
     // Only a reader who has scrolled past the top of the list is taken back to it.
     if (feedTop < 0) {
@@ -47,7 +50,7 @@ export function ArticleFeed({ category, label, emptyMessage }: ArticleFeedProps)
   }
 
   return (
-    <div ref={feedRef}>
+    <div ref={feedRef} className="flex flex-col gap-6">
       <NewArticlesButton count={newArticleCount} onClick={handleShowNewArticles} />
 
       {isLoading && articles.length === 0 && <ArticleListSkeleton />}

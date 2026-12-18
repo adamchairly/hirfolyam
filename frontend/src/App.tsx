@@ -34,7 +34,8 @@ export default function App() {
 
         <SiteHeader />
 
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-12 sm:px-6">
+        {/* The only place that spaces the parts of a page: the same gap under the header, between the parts and above the footer. */}
+        <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6">
           <Routes>
             <Route path="/" element={<Navigate to="/fresh" replace />} />
             <Route path="/fresh" element={<FreshPage lastUpdatedAt={lastUpdatedAt} />} />

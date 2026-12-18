@@ -44,7 +44,7 @@ export function ArticleItem({ article, now, search = '', layout = 'list', showLe
       ref={articleRef}
       className={isGrid
         ? 'flex h-full flex-col gap-3 sm:gap-4'
-        : 'flex flex-col gap-5 py-7 sm:flex-row sm:gap-7 sm:py-8'}
+        : 'flex flex-col gap-5 sm:flex-row sm:gap-7'}
     >
       {hasImage && (
         <div

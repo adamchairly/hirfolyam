@@ -22,20 +22,18 @@ export function WeatherPage() {
     <>
       <h1 className="sr-only">Időjárás</h1>
 
-      <div className="space-y-4 pt-6 sm:space-y-6">
-        <CurrentWeather selection={selection} place={place} forecast={forecast} hasError={hasError} onRetry={retry} />
+      <CurrentWeather selection={selection} place={place} forecast={forecast} hasError={hasError} onRetry={retry} />
 
-        {forecast && <MediumTermForecast days={forecast.days} />}
+      {forecast && <MediumTermForecast days={forecast.days} />}
 
-        {!forecast && !hasError && (
-          <div aria-hidden="true" className={panelClassName}>
-            <p className="type-title mb-4 text-neutral-50">{forecastDays} napos előrejelzés</p>
-            <Skeleton className="h-72 w-full" />
-          </div>
-        )}
-      </div>
+      {!forecast && !hasError && (
+        <div aria-hidden="true" className={panelClassName}>
+          <p className="type-title mb-4 text-neutral-50">{forecastDays} napos előrejelzés</p>
+          <Skeleton className="h-72 w-full" />
+        </div>
+      )}
 
-      <p className="mx-auto mt-6 max-w-2xl text-center text-xs leading-5 text-neutral-400">
+      <p className="text-center text-xs leading-5 text-neutral-400">
         Források:{' '}
         <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" className={sourceLinkClassName}>
           Open-Meteo
