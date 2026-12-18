@@ -21,11 +21,13 @@ interface ArticleItemProps {
 
 export function ArticleItem({ article, now, search = '', layout = 'list', showLead = true }: ArticleItemProps) {
   const [imageFailed, setImageFailed] = useState(false)
+  const [loadedImageUrl, setLoadedImageUrl] = useState<string | null>(null)
   const [failedIconUrl, setFailedIconUrl] = useState<string | null>(null)
   const lead = showLead ? toPlainText(article.lead) : ''
   const icon = article.source.iconUrl
   const imageUrl = article.imageUrl?.trim()
   const hasImage = Boolean(imageUrl) && !imageFailed
+  const isImageLoaded = hasImage && loadedImageUrl === imageUrl
   const isSearchResult = search.trim().length > 0
   const isGrid = layout === 'grid'
   const { imageRef, titleRef, metadataRef, leadRef, leadLines: listLeadLines } = useArticleLeadClamp(
@@ -48,10 +50,12 @@ export function ArticleItem({ article, now, search = '', layout = 'list', showLe
         <div
           ref={imageRef}
           className={cn(
-            'relative aspect-[3/2] w-full shrink-0 self-start overflow-hidden bg-neutral-900',
+            'relative aspect-[3/2] w-full shrink-0 self-start overflow-hidden',
+            isImageLoaded ? 'bg-neutral-900' : 'animate-pulse bg-muted',
             !isGrid && 'sm:w-64 md:w-80',
           )}
         >
+          {/* The image stays hidden until it has fully loaded, so a slow one pulses instead of drawing in pieces. */}
           <img
             src={imageUrl}
             alt=""
@@ -60,7 +64,13 @@ export function ArticleItem({ article, now, search = '', layout = 'list', showLe
             loading="lazy"
             decoding="async"
             referrerPolicy="no-referrer"
-            className="absolute inset-0 h-full w-full object-cover object-center"
+            className={cn(
+              'absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-300 motion-reduce:transition-none',
+              isImageLoaded ? 'opacity-100' : 'opacity-0',
+            )}
+            onLoad={() => {
+              setLoadedImageUrl(imageUrl ?? null)
+            }}
             onError={() => {
               setImageFailed(true)
             }}

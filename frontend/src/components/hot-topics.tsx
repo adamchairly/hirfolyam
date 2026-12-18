@@ -289,11 +289,21 @@ interface SourceIconProps {
 // A light disc keeps the dark, transparent logos visible and the mixed shapes uniform.
 function SourceIcon({ source, className }: SourceIconProps) {
   const [failedIconUrl, setFailedIconUrl] = useState<string | null>(null)
+  const [loadedIconUrl, setLoadedIconUrl] = useState<string | null>(null)
   const icon = source.iconUrl
+  const hasIcon = Boolean(icon) && icon !== failedIconUrl
+  const isLoading = hasIcon && icon !== loadedIconUrl
 
   return (
-    <span className={cn('flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-neutral-50', className)}>
-      {icon && icon !== failedIconUrl ? (
+    <span
+      className={cn(
+        'flex shrink-0 items-center justify-center overflow-hidden rounded-full',
+        isLoading ? 'animate-pulse bg-muted' : 'bg-neutral-50',
+        className,
+      )}
+    >
+      {icon && hasIcon ? (
+        // The icon stays hidden until it has fully loaded, so a slow one pulses instead of drawing in pieces.
         <img
           src={icon}
           alt=""
@@ -302,7 +312,13 @@ function SourceIcon({ source, className }: SourceIconProps) {
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
-          className="size-full object-cover"
+          className={cn(
+            'size-full object-cover transition-opacity duration-300 motion-reduce:transition-none',
+            isLoading ? 'opacity-0' : 'opacity-100',
+          )}
+          onLoad={() => {
+            setLoadedIconUrl(icon)
+          }}
           onError={() => {
             setFailedIconUrl(icon)
           }}
