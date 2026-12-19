@@ -35,7 +35,7 @@ export function WeatherWidget() {
 
       {/* On mobile the two rows line up with the date and the rates: the place above, the values below. */}
       <span className="flex flex-col gap-1 text-xs leading-4 whitespace-nowrap sm:flex-row sm:items-center sm:gap-2" aria-hidden="true">
-        <span className="max-w-40 truncate text-neutral-400 transition-colors group-hover:text-neutral-50">
+        <span className="max-w-40 truncate text-neutral-300 transition-colors group-hover:text-neutral-50">
           {place.name}
         </span>
         <span className="flex min-h-6 items-center gap-2 tabular-nums">

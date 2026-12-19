@@ -22,7 +22,7 @@ Four levels on the page, and one on light surfaces. Contrast is measured on the 
 | Class | Hex | Contrast | Used for |
 |---|---|---|---|
 | `text-neutral-50` | `#fafafa` | 14.5 | titles, values, weather icons, the chosen option, any hovered text |
-| `text-neutral-300` | `#d4d4d4` | 10.2 | body, leads, errors, text of chips and menu items |
+| `text-neutral-300` | `#d4d4d4` | 10.2 | body, leads, errors, text of chips and menu items, the name day and the place in the top bar |
 | `text-neutral-400` | `#a1a1a1` | 5.8 | meta, labels, empty states, links that were opened |
 | `text-neutral-500` | `#737373` | 3.2 | inactive only: an option not chosen, past hours, no rain, a source turned off |
 | `text-neutral-950` | `#0a0a0a` | | on `bg-neutral-100` and `bg-amber-300` |
@@ -169,7 +169,7 @@ Look here before writing markup. If a shared component covers the need, use it. 
 
 **Source chip.** The sign that the sources behind a text can be opened. It always stands in a button with the `group` class, which may be wider than the chip. `hasArrow` is for sources that open in place, not in a popover.
 
-**Top bar.** Every text is 12px: the date, the place and the daily range are meta, the rates and the current temperature are emphasized values. The name comes before its value, as in `EUR 365,70` and `Budapest 6°C`. On phones it has two rows, the date and the place above, the rates and the temperatures below. It never scrolls sideways. The weather always fits: on a narrow phone the rates go on two lines, and a long name day is cut with an ellipsis.
+**Top bar.** Every text is 12px: the date and the daily range are meta, the name day and the place are one step brighter, the rates and the current temperature are emphasized values. The name comes before its value, as in `EUR 365,70` and `Budapest 6°C`. On phones it has two rows, the date and the place above, the rates and the temperatures below. It never scrolls sideways. The weather always fits: on a narrow phone the rates go on two lines, and a long name day is cut with an ellipsis.
 
 **Scroller arrows.** Bare icons in `text-neutral-400`, without a background or a shadow. They sit in the padding of the panel, so they neither cover the data nor draw the eye from it.
 
