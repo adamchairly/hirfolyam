@@ -17,7 +17,8 @@ export function WeatherWidget() {
   const today = forecast?.days[0]
   const condition = current ? getWeatherCondition(current.code, current.isDay) : null
   const temperature = current ? formatCelsius(current.temperature) : '—°C'
-  const range = today ? `${formatCelsius(today.minimum)} / ${formatCelsius(today.maximum)}` : '— / —'
+  // The unit is already there on the current temperature beside it.
+  const range = today ? `${formatTemperature(today.minimum)} / ${formatTemperature(today.maximum)}` : '— / —'
   const status = hasError ? 'Az időjárás most nem elérhető.' : 'Időjárás betöltése…'
   const description = current && today
     ? `${place.name}: ${temperature}, ${condition?.label}. Napi minimum: ${formatCelsius(today.minimum)}, maximum: ${formatCelsius(today.maximum)}.`
@@ -32,14 +33,14 @@ export function WeatherWidget() {
     >
       <WeatherIcon kind={condition?.icon ?? 'unknown'} isDay={current?.isDay} />
 
-      {/* On mobile the range drops below, so the widget fits beside the two-row date and rates. */}
-      <span className="grid grid-cols-[auto_auto] items-baseline gap-x-2 whitespace-nowrap sm:flex" aria-hidden="true">
-        <span className="text-sm font-semibold tabular-nums text-neutral-50">{temperature}</span>
-        <span className="max-w-40 truncate text-xs font-semibold text-neutral-300 transition-colors group-hover:text-neutral-50">
+      {/* On mobile the two rows line up with the date and the rates: the place above, the values below. */}
+      <span className="flex flex-col gap-1 text-xs leading-4 whitespace-nowrap sm:flex-row sm:items-center sm:gap-2" aria-hidden="true">
+        <span className="max-w-40 truncate text-neutral-400 transition-colors group-hover:text-neutral-50">
           {place.name}
         </span>
-        <span className="col-span-2 text-xs leading-4 tabular-nums text-neutral-400">
-          {hasError && !forecast ? 'Nem elérhető' : range}
+        <span className="flex min-h-6 items-center gap-2 tabular-nums">
+          <span className="font-semibold text-neutral-50">{temperature}</span>
+          <span className="text-neutral-400">{hasError && !forecast ? 'Nem elérhető' : range}</span>
         </span>
       </span>
     </Link>

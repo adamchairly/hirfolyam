@@ -169,7 +169,7 @@ Look here before writing markup. If a shared component covers the need, use it. 
 
 **Source chip.** The sign that the sources behind a text can be opened. It always stands in a button with the `group` class, which may be wider than the chip. `hasArrow` is for sources that open in place, not in a popover.
 
-**Top bar.** It never scrolls sideways. The weather always fits: on a narrow phone the rates go on two lines, and a long name day is cut with an ellipsis.
+**Top bar.** Every text is 12px: the date, the place and the daily range are meta, the rates and the current temperature are emphasized values. The name comes before its value, as in `EUR 365,70` and `Budapest 6°C`. On phones it has two rows, the date and the place above, the rates and the temperatures below. It never scrolls sideways. The weather always fits: on a narrow phone the rates go on two lines, and a long name day is cut with an ellipsis.
 
 **Scroller arrows.** Bare icons in `text-neutral-400`, without a background or a shadow. They sit in the padding of the panel, so they neither cover the data nor draw the eye from it.
 
